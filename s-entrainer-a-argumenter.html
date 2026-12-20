@@ -677,7 +677,7 @@ footer p{margin:0 0 .5rem}
     fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctrl?ctrl.signal:undefined})
       .then(function(r){
         clearTimeout(timer);
-        if(r.status===429) throw new Error('Vous avez atteint la limite d’envois pour aujourd’hui. Relisez vos retours et réessayez demain.');
+        if(r.status===429) return r.json().catch(function(){ return {} }).then(function(e){ throw new Error((e && e.detail) ? e.detail : 'Le service est très demandé en ce moment : réessayez dans une minute.'); });
         if(!r.ok) return r.json().catch(function(){ return {} }).then(function(e){
           var d = e && (e.statut || e.detail) ? ' (' + [e.statut, e.detail].filter(Boolean).join(' : ') + ')' : ' (erreur ' + r.status + ')';
           throw new Error('Le service ne répond pas pour le moment. Réessayez dans quelques minutes.' + d);
