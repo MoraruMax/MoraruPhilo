@@ -369,9 +369,9 @@ footer p{margin:0 0 .5rem}
         <li>Seul l’exemple est évalué, jamais la position choisie. Le retour ne note pas, ne tranche pas la question et ne propose jamais d’exemple à votre place.</li>
         <li>Les propos racistes, antisémites, sexistes, homophobes, transphobes ou discriminatoires, les insultes, les menaces et les contenus violents ou sexuels sont interdits et ne reçoivent pas de retour.</li>
         <li>Le retour est produit par une intelligence artificielle (Gemma, par Albert, le service d’intelligence artificielle de l’État). Les retours peuvent dans de rares cas contenir des erreurs : l’IA n’est pas fiable à 100 %. En cas de doute, demandez à votre professeur.</li>
-        <li>Votre texte est transmis sans nom ni pseudo. Ce site ne le conserve pas, sauf si vous créez un code d’export (gardé 7 jours au plus) ; le relais garde seulement les retours pendant 30 jours, sous une empreinte chiffrée du texte, pour qu’un même texte reçoive toujours le même retour. Le texte est traité uniquement par Albert, le service de la Direction interministérielle du numérique (DINUM) : aucune entreprise privée d’intelligence artificielle ne le reçoit.</li>
+        <li>Votre texte est transmis sans nom ni pseudo. Ce site ne le conserve pas, sauf si vous créez un code d’export (gardé 48 heures) ; le relais garde seulement les retours pendant 30 jours, sous une empreinte chiffrée du texte, pour qu’un même texte reçoive toujours le même retour. Le texte est traité uniquement par Albert, le service de la Direction interministérielle du numérique (DINUM) : aucune entreprise privée d’intelligence artificielle ne le reçoit.</li>
         <li>Pour suivre l’usage de l’outil, le relais tient des statistiques anonymes : pour chaque retour, seulement la semaine, le type d’exercice, le sujet ou le texte choisi dans la liste, la notion, le numéro de version et le niveau obtenu. Aucun texte, aucune adresse, aucun identifiant n’est enregistré.</li>
-        <li>Votre historique reste dans ce navigateur, jusqu’à ce que vous l’effaciez. Pour continuer sur un autre appareil, exportez un entraînement : le relais garde alors vos textes et les retours sous un code court, sans nom ni identifiant, jusqu’à leur import et 7 jours au plus, puis les efface. Ne donnez ce code qu’à votre professeur.</li>
+        <li>Votre historique reste dans ce navigateur, jusqu’à ce que vous l’effaciez. Pour continuer sur un autre appareil, exportez un entraînement : le relais garde alors vos textes et les retours sous un code court, sans nom ni identifiant, pendant 48 heures, puis les efface. Ne donnez ce code qu’à votre professeur.</li>
       </ul>
     </details>
   </div>
@@ -655,28 +655,28 @@ footer p{margin:0 0 .5rem}
     if(!CODE_URL) return secours('');
     serveurCode({action:'creer', contenu:contenuCode(e,derniere)}).then(function(j){
       codeCree=j.code; cCourt.textContent=j.code; cCourt.hidden=false; cOk.disabled=false; cOk.textContent='Copier le code';
-      cEtat.textContent='Valable 7 jours, pour un seul import.';
+      cEtat.textContent='Valable 48 heures : il peut servir sur plusieurs appareils.';
     }).catch(function(){ secours('Le code court est indisponible : voici un code long, à copier-coller en entier.') });
   }
   function ouvrirExport(e){
     modeCode='export'; aExporter=e; trf.hidden=false; cChoix.hidden=false; zone.readOnly=true;
     var r=cChoix.querySelectorAll('input'); r[1].disabled = e.versions.length<2; if(e.versions.length<2) r[0].checked=true;
     cTitre.textContent='Exporter l’entraînement « '+intitule(e.cible)+' »';
-    cAide.textContent='Notez le code ou copiez-le. Sur l’autre appareil, ouvrez « Mes entraînements », cliquez sur « Importer un code » et saisissez-le. Le relais garde l’entraînement jusqu’à son import, 7 jours au plus, puis l’efface. Ne donnez ce code qu’à votre professeur.';
+    cAide.textContent='Notez le code ou copiez-le. Sur l’autre appareil, ouvrez « Mes entraînements », cliquez sur « Importer un code » et saisissez-le. Le code reste valable 48 heures, même après un import, puis le relais efface l’entraînement. Ne donnez ce code qu’à votre professeur.';
     remplirExport(); trf.scrollIntoView({block:'nearest'});
   }
   [].forEach.call(document.querySelectorAll('input[name="code-portee"]'),function(r){ r.addEventListener('change',function(){ if(modeCode==='export') remplirExport() }) });
   jImport.addEventListener('click',function(){
     modeCode='import'; aExporter=null; trf.hidden=false; cChoix.hidden=true; cCourt.hidden=true; zone.hidden=false; zone.readOnly=false; zone.value=''; cOk.disabled=false;
     cTitre.textContent='Saisissez le code d’un entraînement'; cOk.textContent='Importer'; cEtat.textContent='';
-    cAide.textContent='Un code court ressemble à « K7P2-4QX9 ». L’entraînement importé s’ajoute à « Mes entraînements » et vous pouvez le continuer ici. Un code court ne sert qu’une fois.';
+    cAide.textContent='Un code court ressemble à « K7P2-4QX9 ». L’entraînement importé s’ajoute à « Mes entraînements » et vous pouvez le continuer ici. Un code court reste valable 48 heures.';
     zone.focus();
   });
   cFermer.addEventListener('click',fermerCode);
   cOk.addEventListener('click',function(){
     if(modeCode==='export'){
       if(!codeCree){ creerCode(); return }
-      var fini=function(){ cEtat.textContent = codeCree.length<12 ? 'Code copié. Valable 7 jours, pour un seul import.' : 'Code copié : collez-le en entier sur l’autre appareil.' };
+      var fini=function(){ cEtat.textContent = codeCree.length<12 ? 'Code copié. Valable 48 heures.' : 'Code copié : collez-le en entier sur l’autre appareil.' };
       var aLaMain=function(){ cEtat.textContent='Copie impossible ici : notez le code.'; if(!zone.hidden) zone.select() };
       if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(codeCree).then(fini,aLaMain); else aLaMain();
       return;
