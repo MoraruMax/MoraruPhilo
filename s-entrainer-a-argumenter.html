@@ -157,6 +157,15 @@ details.methode[open]>summary::before{content:"− "}
 .journal .j-act{display:flex;gap:1rem}
 .journal .btn{padding:0;background:none;border:0;color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:.18em}
 .journal .btn.lien{color:var(--muted);font-weight:400}
+.transfert{margin:.9rem 0 0;padding:.9rem 1rem;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+.transfert label{display:block;font-size:.9rem;color:var(--muted);margin:0 0 .4rem}
+.transfert fieldset label{display:inline;margin:0;color:var(--ink)}
+.transfert fieldset{border:0;margin:0 0 .6rem;padding:0;display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.9rem}
+.transfert textarea{display:block;width:100%;min-height:5.5rem;resize:vertical;font:.8rem/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:6px;padding:.5rem .6rem;word-break:break-all}
+.transfert .code-court{display:block;width:100%;font:600 1.6rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-align:center;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:6px;padding:.6rem}
+.transfert-act{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin-top:.6rem}
+.transfert-act .btn{padding:.55rem 1rem}
+.journal-actions{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem}
 .journal-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;margin-top:.9rem;font-size:.9rem;color:var(--muted)}
 .keep{display:inline-flex;align-items:center;gap:.4rem;cursor:pointer}
 .keep input{accent-color:var(--teal)}
@@ -306,11 +315,30 @@ footer p{margin:0 0 .5rem}
 
     <details id="journal">
       <summary>Mes entraînements</summary>
-      <p class="note" id="journal-empty">Vos entraînements apparaîtront ici. Ils restent dans ce navigateur, sur cet appareil.</p>
+      <p class="note" id="journal-empty">Vos entraînements apparaîtront ici. Ils restent dans ce navigateur, sur cet appareil. Pour en reprendre un commencé ailleurs, importez son code.</p>
       <ol class="journal" id="journal-list"></ol>
+      <div class="transfert" id="transfert" hidden>
+        <fieldset id="code-choix">
+          <legend class="sr">Que mettre dans le code ?</legend>
+          <label><input type="radio" name="code-portee" value="tout" checked> Toutes les versions</label>
+          <label><input type="radio" name="code-portee" value="derniere"> La dernière version seulement</label>
+        </fieldset>
+        <label for="code-zone" id="code-titre">Code de l’entraînement</label>
+        <output class="code-court" id="code-court" hidden></output>
+        <textarea id="code-zone" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        <div class="transfert-act">
+          <button type="button" class="btn" id="code-ok">Copier le code</button>
+          <button type="button" class="lien" id="code-fermer">Fermer</button>
+          <span class="note" id="code-etat" role="status" aria-live="polite"></span>
+        </div>
+        <p class="note" id="code-aide" style="margin:.6rem 0 0"></p>
+      </div>
       <div class="journal-foot">
         <label class="keep"><input type="checkbox" id="keep" checked> Garder sur cet appareil</label>
-        <button type="button" class="lien" id="journal-clear" hidden>Tout effacer</button>
+        <span class="journal-actions">
+          <button type="button" class="lien" id="journal-import">Importer un code</button>
+          <button type="button" class="lien" id="journal-clear" hidden>Tout effacer</button>
+        </span>
       </div>
       <p class="note" style="margin:.5rem 0 0">Sur un ordinateur partagé, décochez la case ou effacez avant de partir.</p>
     </details>
@@ -321,9 +349,9 @@ footer p{margin:0 0 .5rem}
         <li>Seul l’argument est évalué, jamais la réponse choisie. Le retour ne note pas, ne tranche pas la question et n’écrit pas à votre place.</li>
         <li>Les propos racistes, antisémites, sexistes, homophobes, transphobes ou discriminatoires, les insultes, les menaces et les contenus violents ou sexuels sont interdits et ne reçoivent pas de retour.</li>
         <li>Le retour est produit par une intelligence artificielle (Gemma, par Albert, le service d’intelligence artificielle de l’État). Les retours peuvent dans de rares cas contenir des erreurs : l’IA n’est pas fiable à 100 %. En cas de doute, demandez à votre professeur.</li>
-        <li>Votre texte est transmis sans nom ni pseudo. Ce site ne le conserve pas ; le relais garde seulement les retours pendant 30 jours, sous une empreinte chiffrée du texte, pour qu’un même texte reçoive toujours le même retour. Le texte est traité uniquement par Albert, le service de la Direction interministérielle du numérique (DINUM) : aucune entreprise privée d’intelligence artificielle ne le reçoit.</li>
+        <li>Votre texte est transmis sans nom ni pseudo. Ce site ne le conserve pas, sauf si vous créez un code d’export (gardé 7 jours au plus) ; le relais garde seulement les retours pendant 30 jours, sous une empreinte chiffrée du texte, pour qu’un même texte reçoive toujours le même retour. Le texte est traité uniquement par Albert, le service de la Direction interministérielle du numérique (DINUM) : aucune entreprise privée d’intelligence artificielle ne le reçoit.</li>
         <li>Pour suivre l’usage de l’outil, le relais tient des statistiques anonymes : pour chaque retour, seulement la semaine, l’exercice, le sujet choisi dans la liste, la notion, le numéro de version et le niveau obtenu. Aucun texte, aucune adresse, aucun identifiant n’est enregistré.</li>
-        <li>Votre historique reste dans ce navigateur, jusqu’à ce que vous l’effaciez.</li>
+        <li>Votre historique reste dans ce navigateur, jusqu’à ce que vous l’effaciez. Pour continuer sur un autre appareil, exportez un entraînement : le relais garde alors vos textes et les retours sous un code court, sans nom ni identifiant, jusqu’à leur import et 7 jours au plus, puis les efface. Ne donnez ce code qu’à votre professeur.</li>
       </ul>
     </details>
   </div>
@@ -580,7 +608,10 @@ footer p{margin:0 0 .5rem}
       var del=document.createElement('button'); del.type='button'; del.className='btn link'; del.textContent='Supprimer';
       del.setAttribute('aria-label','Supprimer : '+e.question);
       del.addEventListener('click',function(){ store(load().filter(function(x){return x.id!==e.id})); if(e.id===current) current=Date.now(); renderJournal() });
-      act.appendChild(go); act.appendChild(del);
+      var exp=document.createElement('button'); exp.type='button'; exp.className='btn link'; exp.textContent='Exporter';
+      exp.setAttribute('aria-label','Exporter : '+e.question);
+      exp.addEventListener('click',function(){ ouvrirExport(e) });
+      act.appendChild(go); act.appendChild(exp); act.appendChild(del);
       li.appendChild(m); li.appendChild(act); jList.appendChild(li);
     });
     jEmpty.hidden = a.length>0; jClear.hidden = !a.length;
@@ -590,6 +621,102 @@ footer p{margin:0 0 .5rem}
     jClear.dataset.armed=''; jClear.textContent='Tout effacer';
     store([]); try{ localStorage.removeItem(KEY) }catch(e){} current=Date.now(); renderJournal();
   });
+  /* ── Codes d'export et d'import : tout se fait dans ce navigateur, rien n'est envoyé. ── */
+  var CODE_URL = WORKER_URL ? WORKER_URL.replace(/\/api$/,'/code') : '';
+  var trf=$('transfert'), cCourt=$('code-court'), zone=$('code-zone'), cOk=$('code-ok'), cFermer=$('code-fermer'), cEtat=$('code-etat'), cAide=$('code-aide'), cTitre=$('code-titre'), cChoix=$('code-choix'), jImport=$('journal-import');
+  var modeCode='', aExporter=null, codeCree='';
+  function serveurCode(corps){ return fetch(CODE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({outil:'argumenter'},corps))}).then(function(r){ return r.json().catch(function(){ return {} }).then(function(j){ if(!r.ok) { var e=new Error('serveur'); e.detail=j.detail; e.statut=r.status; throw e } return j }) }) }
+  function b64u(b){ var s=''; for(var i=0;i<b.length;i+=8192) s+=String.fromCharCode.apply(null,b.subarray(i,i+8192)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'') }
+  function unb64u(t){ t=t.replace(/-/g,'+').replace(/_/g,'/'); while(t.length%4) t+='='; var s=atob(t), b=new Uint8Array(s.length); for(var i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b }
+  function flux(b,T){ return new Response(new Blob([b]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer().then(function(x){ return new Uint8Array(x) }) }
+  function encoderCode(e,derniere){
+    var v=derniere ? e.versions.slice(-1) : e.versions;
+    var brut=new TextEncoder().encode(JSON.stringify({q:e.question, t:e.these||'', x:e.exercice, v:v}));
+    if(window.CompressionStream) return flux(brut,CompressionStream).then(function(z){ return 'ARG1.'+b64u(z) }).catch(function(){ return 'ARG0.'+b64u(brut) });
+    return Promise.resolve('ARG0.'+b64u(brut));
+  }
+  function validerCode(o){
+    if(!o || typeof o.q!=='string' || !o.q.trim() || !LABELS[o.x] || !Array.isArray(o.v) || !o.v.length) throw new Error('forme');
+    var v=o.v.slice(-30).map(function(z){
+      if(!z || typeof z.argument!=='string' || !z.argument.trim()) throw new Error('version');
+      return {argument:z.argument.slice(0,5000), retour:typeof z.retour==='string'?z.retour.slice(0,8000):'',
+        page:(typeof z.page==='string' && /^[a-z0-9-]+\.html$/.test(z.page))?z.page:null,
+        precision:PREC[z.precision]?z.precision:null, sig:typeof z.sig==='string'?z.sig.slice(0,200):null, sigr:typeof z.sigr==='string'?z.sigr.slice(0,200):null};
+    });
+    return {question:o.q.slice(0,500), these:typeof o.t==='string'?o.t.slice(0,1500):'', exercice:o.x, versions:v};
+  }
+  function decoderCode(code){
+    code=String(code||'').replace(/\s+/g,'');
+    var court=code.toUpperCase().replace(/[^0-9A-Z]/g,'');
+    if(!/^ARG[01]\./i.test(code) && court.length===8){
+      if(!CODE_URL) return Promise.reject(new Error('code'));
+      return serveurCode({action:'lire', code:court}).then(function(j){ return validerCode(JSON.parse(j.contenu)) });
+    }
+    var pre=code.slice(0,5), corps=code.slice(5), b;
+    try{ b=unb64u(corps) }catch(err){ return Promise.reject(new Error('code')) }
+    var p = pre==='ARG1.' ? (window.DecompressionStream ? flux(b,DecompressionStream) : Promise.reject(new Error('navigateur'))) : pre==='ARG0.' ? Promise.resolve(b) : Promise.reject(new Error('code'));
+    return p.then(function(x){ return validerCode(JSON.parse(new TextDecoder().decode(x))) });
+  }
+  function fermerCode(){ trf.hidden=true; modeCode=''; aExporter=null; zone.value=''; codeCree=''; cCourt.hidden=true; cCourt.textContent=''; cEtat.textContent='' }
+  function derniereSeule(){ return (document.querySelector('input[name="code-portee"]:checked')||{}).value==='derniere' }
+  function remplirExport(){
+    codeCree=''; cCourt.hidden=true; cCourt.textContent=''; zone.hidden=true; zone.value=''; cEtat.textContent='';
+    cOk.textContent='Créer le code'; cOk.disabled=false;
+  }
+  function creerCode(){
+    var derniere=derniereSeule(), e=aExporter;
+    var v=derniere ? e.versions.slice(-1) : e.versions;
+    cOk.disabled=true; cEtat.textContent='Création du code…';
+    var secours=function(msg){
+      return encoderCode(e,derniere).then(function(c){
+        zone.hidden=false; zone.value=c; codeCree=c; cOk.disabled=false; cOk.textContent='Copier le code';
+        cEtat.textContent=msg;
+      });
+    };
+    if(!CODE_URL) return secours('');
+    serveurCode({action:'creer', contenu:JSON.stringify({q:e.question, t:e.these||'', x:e.exercice, v:v})}).then(function(j){
+      codeCree=j.code; cCourt.textContent=j.code; cCourt.hidden=false; cOk.disabled=false; cOk.textContent='Copier le code';
+      cEtat.textContent='Valable 7 jours, pour un seul import.';
+    }).catch(function(){ secours('Le code court est indisponible : voici un code long, à copier-coller en entier.') });
+  }
+  function ouvrirExport(e){
+    modeCode='export'; aExporter=e; trf.hidden=false; cChoix.hidden=false; zone.readOnly=true;
+    zone.readOnly=true; cChoix.querySelectorAll('input')[1].disabled = e.versions.length<2;
+    if(e.versions.length<2) cChoix.querySelectorAll('input')[0].checked=true;
+    cTitre.textContent='Exporter l’entraînement « '+e.question+' »';
+    cAide.textContent='Notez le code ou copiez-le. Sur l’autre appareil, ouvrez « Mes entraînements », cliquez sur « Importer un code » et saisissez-le. Le relais garde l’entraînement jusqu’à son import, 7 jours au plus, puis l’efface. Ne donnez ce code qu’à votre professeur.';
+    remplirExport(); trf.scrollIntoView({block:'nearest'});
+  }
+  [].forEach.call(document.querySelectorAll('input[name="code-portee"]'),function(r){ r.addEventListener('change',function(){ if(modeCode==='export') remplirExport() }) });
+  jImport.addEventListener('click',function(){
+    modeCode='import'; aExporter=null; trf.hidden=false; cChoix.hidden=true; cCourt.hidden=true; zone.hidden=false; zone.readOnly=false; zone.value=''; cOk.disabled=false;
+    cTitre.textContent='Saisissez le code d’un entraînement'; cOk.textContent='Importer'; cEtat.textContent='';
+    cAide.textContent='Un code court ressemble à « K7P2-4QX9 ». L’entraînement importé s’ajoute à « Mes entraînements » et vous pouvez le continuer ici. Un code court ne sert qu’une fois.';
+    zone.focus();
+  });
+  cFermer.addEventListener('click',fermerCode);
+  cOk.addEventListener('click',function(){
+    if(modeCode==='export'){
+      if(!codeCree){ creerCode(); return }
+      var fini=function(){ cEtat.textContent = codeCree.length<12 ? 'Code copié. Valable 7 jours, pour un seul import.' : 'Code copié : collez-le en entier sur l’autre appareil.' };
+      var aLaMain=function(){ cEtat.textContent='Copie impossible ici : notez le code.' ; if(!zone.hidden) zone.select() };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(codeCree).then(fini,aLaMain);
+      else aLaMain();
+      return;
+    }
+    if(modeCode==='import'){
+      if(!zone.value.trim()){ cEtat.textContent='Collez d’abord un code.'; return }
+      decoderCode(zone.value).then(function(e){
+        e.id=Date.now(); e.date=Date.now();
+        if(keep.checked){ var a=load(); a.unshift(e); store(a); renderJournal() }
+        fermerCode(); resume(e);
+        say('Entraînement importé ('+e.versions.length+' version'+(e.versions.length>1?'s':'')+') : réécrivez votre texte en tenant compte du dernier retour.');
+      }).catch(function(err){
+        cEtat.textContent = err && err.detail ? err.detail : err && err.message==='serveur' ? 'Le service des codes ne répond pas : réessayez dans un moment.' : err && err.message==='navigateur' ? 'Ce navigateur est trop ancien pour lire ce code : essayez avec un navigateur à jour.' : 'Ce code est incomplet ou n’est pas un code de cet outil. Vérifiez que vous l’avez copié en entier.';
+      });
+    }
+  });
+
   function resume(e){
     var found=false;
     [].forEach.call(q.options,function(o){ if(o.value===e.question){ q.value=o.value; found=true } });
