@@ -385,7 +385,7 @@ textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
   /* ── Atelier : une page qui réunit les outils existants. Chaque retour passe par le relais de l'outil concerné. ── */
   var SOLO=true;   // vrai : la page ne contient que le plan
   var R='.argumenter.workers.dev';
-  var URLS={arg:'https://philo'+R+'/api', ex:'https://philoexemple'+R+'/api', acc:'https://philoaccroche'+R+'/api', plan:'https://philoplan'+R+'/api', these:'https://philothese'+R+'/api'};
+  var URLS={arg:'https://philo'+R+'/api', ex:'https://philoexemple'+R+'/api', acc:'https://philoaccroche'+R+'/api', plan:'https://philoplan'+R+'/api', these:'https://philothese'+R+'/api', diss:'https://philodissertation'+R+'/api'};
   var CODE_URL='https://philo'+R+'/code', CODE_OUTIL=SOLO?'plans':'dissertations', CODE_PRE=SOLO?'PLA':'DIS';
   var PAGES = {
     "plan-bonheur.html":"Le bonheur : plan de cours","plan-conscience.html":"La conscience : plan de cours",
@@ -491,7 +491,10 @@ textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
     "verite-russell.html":"Russell : la poule inductiviste",
     "verite-james.html":"James : le pragmatisme",
     "verite-rousseau.html":"Rousseau : dire faux et mentir",
-    "verite-kant.html":"Kant : mensonge et devoir"
+    "verite-kant.html":"Kant : mensonge et devoir",
+    "rediger-introduction.html":"Rédiger l’introduction",
+    "rediger-conclusion.html":"Rédiger la conclusion",
+    "rediger-transitions.html":"Relier les parties : les transitions"
   };
   var AUTEURS=[];
   var ETAPES=['Termes','Problématique','Plan','Développement','Conclusion','Introduction','Copie'];
@@ -538,7 +541,15 @@ textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
     NB.forEach(function(k){ bloc.appendChild(sousPartie(p,k)) });
     var fin=el('div','fin-partie');
     champ('tr'+p, p==='III' ? 'Bilan de la partie III' : 'Bilan de la partie '+p+' et transition vers la partie '+ROM[ROM.indexOf(p)+1], 1200,'',fin);
-    fin.appendChild(el('p','note', p==='III' ? 'Ce que cette partie a établi.' : 'Ce que cette partie a établi, puis pourquoi il faut aller plus loin.'));
+    fin.appendChild(el('p','note', p==='III' ? 'Ce que cette partie a établi.' : 'Ce que cette partie a établi, puis la question qui oblige à passer à la suivante.'));
+    var ht=el('div'); fin.appendChild(ht);
+    etapeIA('tr'+p,ht,{portee:'TRANSITION', partie:p, court:true, min:20, bouton:p==='III'?'Juger ce bilan':'Juger cette transition', champ:'tr'+p, vide:p==='III'?'Écrivez d’abord votre bilan.':'Écrivez d’abord votre bilan et votre transition.',
+      manque:function(){ return val('t'+p)?'':'Écrivez d’abord la thèse de la partie '+p+' dans le plan.' },
+      texte:function(){ return val('tr'+p) }, ctx:function(){ return D.question+'|'+val('t'+p)+'|'+val('t'+(ROM[ROM.indexOf(p)+1]||'')) }});
+    var hd=el('div','juge-partie'); fin.appendChild(hd);
+    etapeIA('dp'+p,hd,{portee:'PARTIE', partie:p, lourd:true, min:1, bouton:'Juger la partie '+p+' rédigée', vide:'',
+      manque:function(){ return !val('t'+p) ? 'Écrivez d’abord la thèse de la partie '+p+' dans le plan.' : NB.some(function(k){ return val('p'+p+k) }) ? '' : 'Rédigez d’abord au moins une sous-partie.' },
+      texte:function(){ return NB.map(function(k){ return val('p'+p+k) }).concat(val('tr'+p)).filter(Boolean).join('\n') }, ctx:function(){ return D.question+'|'+val('t'+p) }});
     bloc.appendChild(fin); $('dev').appendChild(bloc);
   });
 
@@ -549,10 +560,24 @@ textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
       manque:function(){ if(!val('t'+p)) return 'Écrivez d’abord la thèse de la partie '+p+'.'; if(k) return val('a'+p+k)?'':'Écrivez d’abord l’argument.'; return NB.some(function(n){ return val('a'+p+n) })?'':'Écrivez d’abord vos arguments.' },
       texte:function(){ return [p+'. '+val('t'+p)].concat(k?[ligneSP(p,k)]:NB.map(function(n){ return ligneSP(p,n) }).filter(Boolean)).join('\n') },
       ctx:function(){ return D.question },
-      corps:function(){ var c={question:D.question, plan:lirePlan(), portee:k?'SOUS':'PARTIE', partie:ROM.indexOf(p)}; if(k) c.sous=k-1; return c }});
+      corps:function(){ var c={question:D.question, plan:lirePlan(), portee:k?'SOUS':'PARTIE', partie:ROM.indexOf(p)}; if(k) c.sous=k-1; else c.acquis=acquis().filter(function(x){ return x.indexOf(p+'.')===0 }); return c }});
   }
   /* Morceaux jugés satisfaisants et inchangés depuis : l'évaluation d'ensemble n'y revient pas. */
   function acquis(){ var L=[]; ROM.forEach(function(p){ [0].concat(NB).forEach(function(k){ var o=outils[k?'s'+p+k:'q'+p], s=suivi(o), x=s&&s.v[s.v.length-1]; if(x && x.texte===o.texte().trim() && ORDER[x.precision]>=2) L.push(k?p+'.'+k:p) }) }); return L }
+
+  /* Étapes jugées par le relais « dissertation » : termes, transitions, parties rédigées, conclusion, introduction, copie entière. */
+  function etapeIA(cle,h,o){
+    o.url=URLS.diss; o.rebouton=o.bouton.replace(/^Juger /,'Juger de nouveau ').replace(/^Évaluer /,'Évaluer de nouveau ');
+    o.corps=function(){ var c={question:D.question, portee:o.portee, travail:travail()}; if(o.partie) c.partie=ROM.indexOf(o.partie); if(o.lourd || o.portee==='INTRODUCTION') c.acquis=passagesAcquis().filter(function(x){ return o.portee==='INTRODUCTION' ? x==='Accroche'||x==='Problème' : !o.partie || x===o.partie || x.indexOf(o.partie+'.')===0 || x==='Fin de '+o.partie }); return c };
+    outil(cle,h,o);
+  }
+  function travail(){ return {termes:val('termes'), accroche:val('acc'), definitions:val('defs'), probleme:val('pb'), annonce:val('annonce'),
+    parties:ROM.map(function(p){ return {these:val('t'+p), sous:NB.map(function(k){ return {argument:val('a'+p+k), appui:val('e'+p+k), texte:val('p'+p+k)} }), fin:val('tr'+p)} }),
+    bilans:ROM.map(function(p){ return val('b'+p) }), reponse:val('rep')} }
+  function passagesAcquis(){ var L=[], t=function(k,nom){ var o=outils[k], s=o&&suivi(o), x=s&&s.v[s.v.length-1]; if(x && x.texte===o.texte().trim() && ORDER[x.precision]>=2) L.push(nom) };
+    ROM.forEach(function(p){ NB.forEach(function(k){ t('p'+p+k,p+'.'+k) }); t('tr'+p,'Fin de '+p); t('dp'+p,p) });
+    t('pb','Problème'); t('acc','Accroche'); t('intro','Introduction'); t('concl','Conclusion'); return L }
+  function manqueDans(cles,noms){ return cles.map(function(k,i){ return val(k)?'':noms[i] }).filter(Boolean) }
 
   function sousPartie(p,k){
     var id=p+k, d=el('details','sous'); d.id='sous-'+id;
@@ -633,7 +658,7 @@ textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
     }
     busy=true; o.envoi.disabled=true; dire(o,'Lecture de votre texte…'); o.attente.textContent=''; o.attente.appendChild(el('span')); o.attente.hidden=false;
     var t1=setTimeout(function(){ dire(o,'Rédaction du retour…') },4000);
-    var ctrl=('AbortController' in window)?new AbortController():null, t2=setTimeout(function(){ if(ctrl) ctrl.abort() },60000);
+    var ctrl=('AbortController' in window)?new AbortController():null, t2=setTimeout(function(){ if(ctrl) ctrl.abort() },o.lourd?100000:60000);
     var fin=function(){ clearTimeout(t1); clearTimeout(t2); busy=false; o.envoi.disabled=false; o.attente.hidden=true };
     fetch(o.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps),signal:ctrl?ctrl.signal:undefined}).then(function(r){
       return r.json().catch(function(){ return {} }).then(function(j){
@@ -646,7 +671,8 @@ textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
       if(bon && PREC[j.precision]){
         if(!s) s=D.t[o.cle]={ctx:ctx,n:0,v:[]};
         s.n++; s.v.push({texte:A, version:j.version||'', retour:j.retour+((j.langue&&j.langue.length)?'\n\nOrthographe et accords : '+texteLangue(j.langue).join(' ; ')+'.':''), brut:j.retour, langue:j.langue||[], page:j.page||null, precision:j.precision, sig:j.signature||null, sigr:j.signature_retour||null});
-        s.v=s.v.slice(-5); sauver(true);
+        s.v=s.v.slice(-5); if(o.lourd) s.v.slice(0,-1).forEach(function(y){ y.texte=''; y.version='' });   /* textes longs : seule la dernière version est gardée */
+        sauver(true);
         afficher(o);
       } else afficher(o,j);
       majNiveaux(); majEtapes();
@@ -676,7 +702,7 @@ textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
     if(x.langue && x.langue.length){ var lg=el('div','langue'); lg.appendChild(el('span','piste-titre','Orthographe et accords')); var ul=el('ul'); texteLangue(x.langue).forEach(function(t){ ul.appendChild(el('li','',t)) }); lg.appendChild(ul); b.appendChild(lg) }
     if(x.page && Object.prototype.hasOwnProperty.call(PAGES,x.page)){ var a=el('a','page-link'); a.href=x.page; a.target='_blank'; a.rel='noopener'; a.appendChild(el('small','','À relire')); a.appendChild(el('span','',PAGES[x.page])); b.appendChild(a) }
     if(v.length>1 && !special){ var d=el('details'); d.appendChild(el('summary','','Versions précédentes ('+(v.length-1)+')')); var h=el('ol','history');
-      v.slice(0,-1).reverse().forEach(function(y){ var li=el('li'); li.appendChild(el('b','','Niveau : '+PREC[y.precision])); li.appendChild(el('p','arg',y.texte)); li.appendChild(el('p','ret',y.retour)); h.appendChild(li) });
+      v.slice(0,-1).reverse().forEach(function(y){ var li=el('li'); li.appendChild(el('b','','Niveau : '+PREC[y.precision])); if(y.texte) li.appendChild(el('p','arg',y.texte)); li.appendChild(el('p','ret',y.retour)); h.appendChild(li) });
       d.appendChild(h); b.appendChild(d) }
     o.envoi.textContent = special ? o.bouton : o.rebouton; b.hidden=false;
   }
@@ -693,7 +719,22 @@ textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
       var n=0; ROM.forEach(function(p){ NB.forEach(function(k){ if(val('a'+p+k)) n++ }) }); return n<3 ? 'Écrivez au moins un argument par partie.' : '' },
     corps:function(){ return {question:D.question, plan:lirePlan(), acquis:acquis()} }});
   if(hote('acc')) outil('acc',hote('acc'),{url:URLS.acc, min:30, vide:'Écrivez d’abord votre accroche.', champ:'acc', texte:function(){ return val('acc') }, ctx:function(){ return D.question },
-    corps:function(){ return {question:D.question, accroche:val('acc')} }});
+    corps:function(){ return {question:D.question, accroche:[val('acc'),val('pb')].filter(Boolean).join('\n')} }});   /* la problématique suit l’accroche dans la copie : elle montre où l’accroche conduit */
+
+  if(!SOLO){
+    var theses=function(){ return D.question+'|'+ROM.map(function(p){ return val('t'+p) }).join('|') };
+    etapeIA('termes',hote('termes'),{portee:'TERMES', min:20, bouton:'Juger mon analyse des termes', vide:'Écrivez d’abord quelques définitions.', champ:'termes', texte:function(){ return val('termes') }, ctx:function(){ return D.question }});
+    etapeIA('concl',hote('concl'),{portee:'CONCLUSION', min:20, bouton:'Juger la conclusion', vide:'Écrivez d’abord votre conclusion.', ctx:theses,
+      manque:function(){ if(!val('rep')) return 'Écrivez d’abord votre réponse à la question.'; return manqueDans(['bI','bII','bIII'],['I','II','III']).length>2 ? 'Écrivez d’abord au moins un bilan.' : '' },
+      texte:function(){ return ['bI','bII','bIII','rep'].map(val).filter(Boolean).join('\n') }});
+    etapeIA('intro',hote('intro'),{portee:'INTRODUCTION', min:20, bouton:'Juger l’introduction', vide:'Écrivez d’abord votre introduction.', ctx:theses,
+      manque:function(){ if(!val('pb')) return 'Écrivez d’abord votre problématique (étape 2).'; var m=manqueDans(['acc','defs','annonce'],['l’accroche','les définitions','l’annonce du plan']); return m.length>2 ? 'Écrivez d’abord au moins un autre élément : '+m.join(', ')+'.' : '' },
+      texte:function(){ return ['acc','defs','pb','annonce'].map(val).filter(Boolean).join('\n') }});
+    etapeIA('copie',hote('copie'),{portee:'COPIE', lourd:true, min:1, bouton:'Évaluer la copie entière', vide:'', ctx:function(){ return D.question },
+      manque:function(){ var m=[]; if(!val('pb')) m.push('la problématique'); ROM.forEach(function(p){ if(!NB.some(function(k){ return val('p'+p+k) })) m.push('une sous-partie rédigée en '+p) }); if(!val('rep')) m.push('la réponse à la question');
+        return m.length ? 'Il manque encore : '+m.join(', ')+'.' : texteCopie().length>29000 ? 'Votre copie est trop longue pour un retour d’ensemble : faites juger chaque partie.' : '' },
+      texte:texteCopie});
+  }
 
   /* ── Saisie, rappels, niveaux ── */
   function poser(k,t){ D.f[k]=t; var c=$('f-'+k); if(c) c.value=t; sauver(); rafraichir() }
@@ -821,7 +862,7 @@ textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
     var connus={}; [].forEach.call(document.querySelectorAll('[data-f],[data-r]'),function(c){ connus[c.dataset.f||c.dataset.r]=c });
     Object.keys(connus).forEach(function(k){ var v=txt(o.f[k],4000); if(connus[k].dataset.r && v!=='SOUTENIR' && v!=='REFUTER') v=''; if(connus[k].tagName==='SELECT' && !PAGES_OK(v)) v=''; if(v) d.f[k]=v });
     Object.keys(outils).forEach(function(k){ var t=o.t && o.t[k], l=t && Array.isArray(t.v) && t.v[t.v.length-1]; if(!l || !PREC[l.precision] || typeof l.retour!=='string' || typeof l.texte!=='string') return;
-      d.t[k]={ctx:txt(t.ctx,800), n:t.n>0?Math.min(Math.floor(t.n),50):1, v:[{texte:txt(l.texte,10000), version:txt(l.version,10000)||txt(l.texte,10000), retour:txt(l.retour,6000), brut:txt(l.brut,6000)||txt(l.retour,6000), page:PAGES_OK(l.page)?l.page:null, precision:l.precision, sig:txt(l.sig,200)||null, sigr:txt(l.sigr,200)||null,
+      d.t[k]={ctx:txt(t.ctx,1200), n:t.n>0?Math.min(Math.floor(t.n),50):1, v:[{texte:txt(l.texte,40000), version:txt(l.version,40000)||txt(l.texte,40000), retour:txt(l.retour,6000), brut:txt(l.brut,6000)||txt(l.retour,6000), page:PAGES_OK(l.page)?l.page:null, precision:l.precision, sig:txt(l.sig,200)||null, sigr:txt(l.sigr,200)||null,
         langue:(Array.isArray(l.langue)?l.langue:[]).slice(0,30).filter(function(c){ return c && typeof c.fautif==='string' && typeof c.correct==='string' }).map(function(c){ return {fautif:txt(c.fautif,200),correct:txt(c.correct,200),regle:txt(c.regle,200)} })}]} });
     return d;
   }
