@@ -251,7 +251,7 @@ footer p{margin:0 0 .5rem}
                 <li>Définir les termes du sujet.</li>
                 <li>Dire « oui », puis « non ».</li>
                 <li>Trouver un argument pour chaque réponse.</li>
-                <li>Formuler : <span class="formule">Est-ce que…, puisque…, ou bien…, puisque… ?</span></li>
+                <li>Formuler, par exemple : <span class="formule">Est-ce que…, puisque…, ou bien…, puisque… ?</span> ou <span class="formule">Le travail nous rend-il libres, parce que…, ou nous asservit-il, car… ?</span> La forme est libre, si l’on voit les deux réponses et leur raison.</li>
               </ol>
               <p>Le test : peut-on soutenir les deux thèses à la fois ? Si oui, elles ne s’opposent pas vraiment, c’est un faux problème.</p>
               <p style="margin:0"><a href="construire-une-problematique.html">Fiche « Construire une problématique »</a></p>
@@ -502,7 +502,7 @@ footer p{margin:0 0 .5rem}
   var EX={
     SOUTENIR:['Votre texte','Un argument qui justifie la thèse, puis un exemple ou une référence.','Oui, car… Par exemple…'],
     REFUTER:['Votre texte','Un argument qui contredit la thèse, puis un exemple ou une référence.','Non, car… Par exemple…'],
-    PROBLEME:['Votre texte','Deux thèses qui se tiennent chacune, avec un argument, mais qui se contredisent une fois réunies.','Est-ce que…, puisque…, ou bien…, puisque… ?']
+    PROBLEME:['Votre texte','Deux thèses qui se tiennent chacune, avec un argument, mais qui se contredisent une fois réunies.','Est-ce que…, puisque…, ou bien…, puisque… ? Ou : Le travail nous rend-il libres, parce que…, ou nous asservit-il, car… ?']
   };
   [].forEach.call(form.querySelectorAll('input[name="position"]'),function(r){
     r.addEventListener('change',function(){ var e=EX[r.value]; argLabel.textContent=e[0]; exHint.innerHTML=''; exHint.appendChild(document.createTextNode(e[1]+' '));
