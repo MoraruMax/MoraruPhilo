@@ -59,7 +59,6 @@ select:focus,input[type=text]:focus{outline:2px solid var(--teal);outline-offset
 .these{margin:.7rem 0 0;font:400 .85rem/1.5 var(--sans);color:var(--muted)}
 .these em{font:italic 1.08rem/1.5 var(--serif);color:var(--ink)}
 .these span{margin-right:.5rem}
-.qfree{margin-top:.6rem}
 
 /* Choix de l'exercice : boutons segmentés */
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:6px;background:var(--paper);overflow:hidden}
@@ -210,13 +209,8 @@ footer p{margin:0 0 .5rem}
         <optgroup label="Le temps"><option data-these="Le temps est notre ennemi.">Le temps est-il notre ennemi ?</option><option data-these="Le passé est fixé une fois pour toutes.">Le passé est-il fixé une fois pour toutes ?</option><option data-these="On peut échapper au temps.">Peut-on échapper au temps ?</option></optgroup>
         <optgroup label="Le travail"><option data-these="Le travail nous rend libres.">Le travail nous rend-il libres ?</option><option data-these="Le travail n’est qu’un moyen de gagner sa vie.">Le travail n’est-il qu’un moyen de gagner sa vie ?</option><option data-these="On peut être heureux sans travailler.">Peut-on être heureux sans travailler ?</option></optgroup>
         <optgroup label="La vérité"><option data-these="On peut être certain de quelque chose.">Peut-on être certain de quelque chose ?</option><option data-these="La science produit la vérité.">La science produit-elle la vérité ?</option><option data-these="La vérité dépend de chacun.">La vérité dépend-elle de chacun ?</option></optgroup>
-        <optgroup label="Autre"><option value="__autre">Une question donnée par mon professeur…</option></optgroup>
         </select>
         <p class="these" id="these-box" hidden><span>Thèse</span><em id="these"></em></p>
-        <div class="qfree" id="qfree-box" hidden>
-          <label class="sr" for="qfree">Question donnée par votre professeur</label>
-          <input type="text" id="qfree" maxlength="160" placeholder="Recopiez la question donnée par votre professeur">
-        </div>
       </div>
     </div>
 
@@ -476,7 +470,7 @@ footer p{margin:0 0 .5rem}
   };
 
   var $ = function(id){return document.getElementById(id)};
-  var form=$('form'), q=$('question'), qfreeBox=$('qfree-box'), qfree=$('qfree'), arg=$('argument'),
+  var form=$('form'), q=$('question'), arg=$('argument'),
       send=$('send'), status=$('status'), reset=$('reset'),
       result=$('result'), retourEl=$('retour'), pageLink=$('page-link'), pageTitle=$('page-title'),
       rewrite=$('rewrite'), demoFlag=$('demo-flag'), hBox=$('history-box'), hList=$('history'), hCount=$('history-count'),
@@ -488,16 +482,16 @@ footer p{margin:0 0 .5rem}
   var locked=null;           // {question, position} une fois le premier retour reçu
   var busy=false;
 
-  /* Question donnée par le professeur dans l'adresse : ?q=... */
+  /* Question de la liste choisie d'avance dans l'adresse : ?q=... */
   try{
     var qp=new URLSearchParams(location.search).get('q');
-    if(qp){ q.value='__autre'; qfreeBox.hidden=false; qfree.value=qp.slice(0,160) }
+    if(qp) [].forEach.call(q.options,function(o){ if(o.value && o.value.replace(/’/g,"'")===qp.trim().replace(/’/g,"'")) q.value=o.value })
   }catch(e){}
 
   var theseBox=$('these-box'), theseEl=$('these'), exHint=$('ex-hint'), argLabel=$('arg-label');
   function these(){ var o=q.options[q.selectedIndex]; return (o && o.dataset.these) || '' }
   function showThese(){ var t=these(), ex=position(); theseEl.textContent=t; theseBox.hidden = !t || (ex!=='SOUTENIR' && ex!=='REFUTER') }
-  q.addEventListener('change',function(){ qfreeBox.hidden = q.value!=='__autre'; showThese(); if(!qfreeBox.hidden) qfree.focus() });
+  q.addEventListener('change',showThese);
   showThese();
   var EX={
     SOUTENIR:['Votre texte','Un argument qui justifie la thèse, puis un exemple ou une référence.','Oui, car… Par exemple…'],
@@ -534,7 +528,7 @@ footer p{margin:0 0 .5rem}
     });
   });
 
-  function question(){ return q.value==='__autre' ? qfree.value.trim() : q.value }
+  function question(){ return q.value }
   function position(){ var r=form.querySelector('input[name="position"]:checked'); return r?r.value:'' }
   try{ localStorage.removeItem('argumenter-format') }catch(e){}
   /* Le retour arrive en deux paragraphes : le travail fait, puis les pistes d'amélioration. */
@@ -710,7 +704,7 @@ footer p{margin:0 0 .5rem}
         e.id=Date.now(); e.date=Date.now();
         if(keep.checked){ var a=load(); a.unshift(e); store(a); renderJournal() }
         fermerCode(); resume(e);
-        say('Entraînement importé ('+e.versions.length+' version'+(e.versions.length>1?'s':'')+') : réécrivez votre texte en tenant compte du dernier retour.');
+        if(locked) say('Entraînement importé ('+e.versions.length+' version'+(e.versions.length>1?'s':'')+') : réécrivez votre texte en tenant compte du dernier retour.');
       }).catch(function(err){
         cEtat.textContent = err && err.detail ? err.detail : err && err.message==='serveur' ? 'Le service des codes ne répond pas : réessayez dans un moment.' : err && err.message==='navigateur' ? 'Ce navigateur est trop ancien pour lire ce code : essayez avec un navigateur à jour.' : 'Ce code est incomplet ou n’est pas un code de cet outil. Vérifiez que vous l’avez copié en entier.';
       });
@@ -720,7 +714,12 @@ footer p{margin:0 0 .5rem}
   function resume(e){
     var found=false;
     [].forEach.call(q.options,function(o){ if(o.value===e.question){ q.value=o.value; found=true } });
-    if(!found){ q.value='__autre'; qfree.value=e.question; qfreeBox.hidden=false } else { qfreeBox.hidden=true }
+    if(!found){   // ancien entraînement sur une question hors liste : relecture seulement
+      q.value=''; showThese(); versions=e.versions.slice(); arg.value=versions[versions.length-1].argument; renderHistory(); hBox.hidden=false; hBox.open=true; vTag.textContent=''; result.hidden=true;
+      versions=[]; current=null; locked=null; lock(false);
+      say('« '+e.question+' » ne fait pas partie de la liste des sujets. Vous pouvez relire votre travail ; pour recevoir un retour, choisissez un sujet de la liste.');
+      return;
+    }
     showThese();
     var r=form.querySelector('input[name="position"][value="'+e.exercice+'"]'); if(r){ r.checked=true; enReprise=true; r.dispatchEvent(new Event('change')); enReprise=false }
     versions=e.versions.slice(); current=e.id;
@@ -732,7 +731,7 @@ footer p{margin:0 0 .5rem}
   }
 
   function lock(on){
-    q.disabled=on; qfree.disabled=on;
+    q.disabled=on;
     [].forEach.call(form.querySelectorAll('input[name="position"]'),function(r){r.disabled=false});
     reset.hidden=!on;
   }
@@ -784,14 +783,14 @@ footer p{margin:0 0 .5rem}
   form.addEventListener('submit',function(e){
     e.preventDefault(); if(busy) return;
     var Q=question(), P=position(), A=arg.value.trim();
-    if(!Q){ say('Choisissez ou recopiez une question.',true); (q.value==='__autre'?qfree:q).focus(); return }
+    if(!Q){ say('Choisissez une question.',true); q.focus(); return }
     if(!P){ say('Choisissez un exercice.',true); form.querySelector('input[name="position"]').focus(); return }
     if(A.length<15){ say('Écrivez au moins une phrase.',true); arg.focus(); return }
     if(A.length>5000){ say('Votre texte est très long : concentrez-vous sur un argument, ou une problématique, à la fois.',true); arg.focus(); return }
     if(versions.length && A===versions[versions.length-1].argument){ say('Votre texte n’a pas changé : réécrivez-le en tenant compte du retour.',true); arg.focus(); return }
 
     var prev = versions.length ? versions[versions.length-1] : null;
-    var payload = {question:Q, exercice:P, format:'DETAILLE', argument:A}; var og=q.options[q.selectedIndex] && q.options[q.selectedIndex].parentNode; if(og && og.label && og.label!=='Autre') payload.notion=og.label; if(these() && P!=='PROBLEME') payload.these=these();
+    var payload = {question:Q, exercice:P, format:'DETAILLE', argument:A}; var og=q.options[q.selectedIndex] && q.options[q.selectedIndex].parentNode; if(og && og.label) payload.notion=og.label; if(these() && P!=='PROBLEME') payload.these=these();
     if(prev){ payload.version_precedente=prev.argument; payload.retour_precedent=prev.retour; if(prev.precision) payload.precision_precedente=prev.precision;
       payload.numero=versions.length+1;
       payload.retours_anterieurs=versions.slice(-4,-1).map(function(v){ return v.retour }); if(prev.sig) payload.signature_precedente=prev.sig; payload.signatures_anterieures=versions.slice(-4,-1).map(function(v){ return v.sigr||'' }); }
