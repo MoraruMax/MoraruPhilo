@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Construire un plan de dissertation</title>
+<meta name="description" content="Construire le plan détaillé d’une dissertation : un retour sur chaque sous-partie, chaque partie, puis sur l’ensemble.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  color-scheme:light;
+  --page:#F1F5F4; --paper:#FFFFFF; --ink:#10262B; --muted:#56696C; --faint:#8A9B9D; --line:#D6E0DE;
+  --teal:#0B6E6D; --teal-soft:#E3F0EE; --ink-red:#B3124F; --margin:#E8A7BE;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#0C1719; --paper:#132326; --ink:#E6F0EF; --muted:#A1B6B5; --faint:#6F8586; --line:#26393C;
+    --teal:#4FD1C5; --teal-soft:#123331; --ink-red:#FF7FAA; --margin:#6B2E44;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 1rem/1.6 var(--sans);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{width:min(42rem,100% - 2.5rem);margin-inline:auto}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+p{margin:0 0 .9em}
+
+/* En-tête */
+.top{padding:1.1rem 0 0;font-size:.9rem;color:var(--muted)}
+.top a{text-decoration:none}
+.top a:hover{text-decoration:underline}
+header{padding:2.4rem 0 1.8rem}
+h1{font:400 clamp(2.1rem,6vw,2.9rem)/1.08 var(--serif);letter-spacing:-.015em;margin:0 0 .6rem}
+.lead{font-size:1.05rem;color:var(--muted);max-width:34em;margin:0}
+
+/* Formulaire */
+form{border-top:1px solid var(--line);padding-top:1.6rem}
+.ligne{display:grid;grid-template-columns:7.5rem 1fr;gap:.4rem 1.2rem;align-items:start;margin:0 0 1.4rem;border:0;padding:0;min-width:0}
+.ligne>.lbl,.ligne>legend{font-size:.92rem;color:var(--muted);padding-top:.55rem;float:left}
+.ligne>legend{padding:0;margin:0}
+fieldset.ligne{display:grid}
+fieldset.ligne>legend{grid-column:1;grid-row:1;padding-top:.55rem}
+.champ{grid-column:2;min-width:0}
+@media (max-width:560px){
+  .ligne{grid-template-columns:1fr}
+  .ligne>.lbl,fieldset.ligne>legend{padding-top:0}
+  .champ{grid-column:1}
+  fieldset.ligne>legend{grid-row:auto}
+}
+select,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.55rem .7rem}
+select:focus,input[type=text]:focus{outline:2px solid var(--teal);outline-offset:0;border-color:transparent}
+.these{margin:.7rem 0 0;font:400 .85rem/1.5 var(--sans);color:var(--muted)}
+.these em{font:italic 1.08rem/1.5 var(--serif);color:var(--ink)}
+.these span{margin-right:.5rem}
+.qfree{margin-top:.6rem}
+
+/* Choix de l'exercice : boutons segmentés */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:6px;background:var(--paper);overflow:hidden}
+.seg label{position:relative;cursor:pointer;padding:.55rem .6rem;font-size:.92rem;line-height:1.3;text-align:center;border-left:1px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center}
+.seg label:first-child{border-left:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--paper)}
+.seg label:has(input:focus-visible){outline:2px solid var(--teal);outline-offset:-2px}
+.aide{margin:.55rem 0 0;font-size:.9rem;color:var(--muted)}
+@media (max-width:560px){.seg{grid-template-columns:1fr}.seg label{border-left:0;border-top:1px solid var(--line)}.seg label:first-child{border-top:0}}
+
+/* La copie : la zone d'écriture, avec sa marge */
+.copie{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.copie::before{content:"";position:absolute;top:0;bottom:0;left:2.6rem;border-left:1.5px solid var(--margin)}
+.copie textarea{display:block;width:100%;min-height:11rem;resize:vertical;border:0;background:transparent;color:var(--ink);
+  font:400 1.1rem/1.75 var(--serif);padding:.9rem 1rem .9rem 3.4rem;border-radius:6px}
+.copie textarea:focus{outline:2px solid var(--teal);outline-offset:-1px}
+@media (max-width:560px){.copie::before{left:1.5rem}.copie textarea{padding-left:2.2rem}}
+.plan-champ{display:block;width:100%;min-height:2.8rem;resize:vertical;font:inherit;line-height:1.45;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.5rem .7rem}
+.plan-champ:focus{outline:2px solid var(--teal);outline-offset:-1px}
+.partie{border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:.8rem 1rem 1rem;margin:0 0 1rem;min-width:0}
+.partie>legend{font:600 1rem/1.3 var(--serif);padding:0 .35rem}
+.partie .plan-champ{background:var(--page)}
+.partie-these{margin:0 0 .3rem}
+.sp{margin:.9rem 0 0;padding:.7rem 0 0;border-top:1px dashed var(--line)}
+.sp-num{font-size:.85rem;font-weight:600;color:var(--muted);margin:0 0 .35rem}
+.plan-lbl{display:block;font-size:.85rem;color:var(--muted);margin:.35rem 0 .25rem}
+.history .arg{white-space:pre-line}
+.sous-copie{display:flex;justify-content:space-between;align-items:center;gap:.6rem 1.2rem;flex-wrap:wrap;margin:.55rem 0 0;font-size:.85rem;color:var(--faint)}
+.count.max{color:var(--ink-red)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem;margin-top:1.3rem}
+.duree{font-size:.85rem;color:var(--muted)}
+.btn{font:600 .95rem/1 var(--sans);border-radius:6px;padding:.75rem 1.2rem;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--paper)}
+.btn:hover{background:var(--teal);border-color:var(--teal)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.lien{font:inherit;font-size:.92rem;background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
+.lien:hover{color:var(--teal)}
+.status{margin:.8rem 0 0;font-size:.92rem;color:var(--muted);min-height:1.3em}
+.status.err{color:var(--ink-red)}
+.attente{height:2px;background:var(--line);margin:.45rem 0 0;overflow:hidden;max-width:22rem}
+.attente[hidden]{display:none}
+.attente span{display:block;height:100%;width:0;background:var(--teal);animation:attente 14s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes attente{to{width:92%}}
+
+/* Rappel de méthode */
+details.methode{margin:.9rem 0 0}
+details.methode>summary{cursor:pointer;font-size:.92rem;color:var(--teal);list-style:none}
+details.methode>summary::-webkit-details-marker{display:none}
+details.methode>summary::before{content:"+ ";font-weight:600}
+details.methode[open]>summary::before{content:"− "}
+.methode-corps{margin-top:.7rem;padding:1rem 1.1rem;background:var(--teal-soft);border-radius:6px;font-size:.95rem}
+.methode-corps h3{font:600 .95rem/1.3 var(--sans);margin:1rem 0 .35rem}
+.methode-corps h3:first-child{margin-top:0}
+.methode-corps ul,.methode-corps ol{margin:0 0 .6rem;padding-left:1.15rem}
+.methode-corps li{margin-bottom:.3rem}
+.formule{font-family:var(--serif);font-style:italic}
+
+/* Le retour : une annotation de correcteur */
+.retour-bloc{margin:2.2rem 0 0;padding:.2rem 0 .2rem 1.3rem;border-left:3px solid var(--ink-red)}
+.retour-bloc:focus{outline:none}
+.retour-bloc h2{font:400 1.35rem/1.2 var(--serif);margin:0 0 .5rem}
+.demo{display:inline-block;font-size:.8rem;color:var(--ink-red);margin-bottom:.4rem}
+.prec{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .9rem;margin:0 0 .8rem;font-size:.88rem;color:var(--muted)}
+.prec-scale{display:inline-flex;gap:.9rem;list-style:none;margin:0;padding:0}
+.prec-scale li{color:var(--faint)}
+.prec-scale li::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;border:1.5px solid currentColor;margin-right:.35rem;vertical-align:.05em}
+.prec-scale li.on{color:var(--ink);font-weight:600}
+.prec-scale li.on::before{background:currentColor}
+.prec-scale li.on[data-v="vague"]{color:var(--ink-red)}
+.prec-scale li.on[data-v="precis"]{color:var(--teal)}
+.prec-scale li.on[data-v="excellent"]{color:var(--teal)}
+.prec-scale li.on[data-v="excellent"]::before{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px currentColor}
+.prec-delta{color:var(--muted)}
+.retour{font:400 1.12rem/1.7 var(--serif);margin:0 0 .9rem}
+.retour p{margin:0 0 .8rem}
+.retour p:last-child{margin-bottom:0}
+.retour .piste{padding-top:.75rem;border-top:1px solid var(--line)}
+.langue{margin:-.3rem 0 .9rem;padding:.55rem .8rem;border-left:2px solid var(--line);font:400 .95rem/1.55 var(--sans)}
+.langue .piste-titre{display:block;font:600 .8rem/1.4 var(--sans,inherit);color:var(--teal);letter-spacing:.02em;margin:0 0 .25rem}
+.langue ul{margin:0;padding:0;list-style:none}
+.langue li{margin:0 0 .2rem}
+.langue .regle{color:var(--muted)}
+.retour .piste-titre{display:block;font:600 .8rem/1.4 var(--sans,inherit);color:var(--teal);letter-spacing:.02em;margin:0 0 .2rem}
+.page-link{display:inline-block;font-size:.95rem;margin:0 0 1.2rem;text-decoration:none}
+.page-link span{text-decoration:underline;text-underline-offset:.18em}
+.page-link small{font-size:inherit;color:var(--muted)}
+.page-link small::after{content:" : "}
+
+/* Versions et historique */
+.suite{margin-top:2.6rem;border-top:1px solid var(--line)}
+.suite>details{border-bottom:1px solid var(--line);padding:.85rem 0}
+.suite summary{cursor:pointer;font-size:.98rem}
+.suite details[open] summary{margin-bottom:.8rem}
+.history,.journal{list-style:none;margin:0;padding:0}
+.history li,.journal li{padding:.75rem 0;border-top:1px solid var(--line)}
+.history li:first-child,.journal li:first-child{border-top:0;padding-top:0}
+.history b{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:.25rem}
+.history .arg{font-family:var(--serif);margin:0 0 .3rem}
+.history .ret{font-size:.92rem;color:var(--muted);margin:0;white-space:pre-line}
+.journal li{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:baseline}
+.journal .j-main{flex:1 1 18rem;min-width:0}
+.journal .j-q{display:block;font-family:var(--serif);font-size:1.02rem}
+.journal .j-meta{display:block;font-size:.84rem;color:var(--muted)}
+.journal .j-arg{display:none}
+.journal .j-act{display:flex;gap:1rem}
+.journal .btn{padding:0;background:none;border:0;color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:.18em}
+.journal .btn.lien{color:var(--muted);font-weight:400}
+.transfert{margin:.9rem 0 0;padding:.9rem 1rem;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+.transfert label{display:block;font-size:.9rem;color:var(--muted);margin:0 0 .4rem}
+.transfert fieldset label{display:inline;margin:0;color:var(--ink)}
+.transfert fieldset{border:0;margin:0 0 .6rem;padding:0;display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.9rem}
+.transfert textarea{display:block;width:100%;min-height:5.5rem;resize:vertical;font:.8rem/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:6px;padding:.5rem .6rem;word-break:break-all}
+.transfert .code-court{display:block;width:100%;font:600 1.6rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-align:center;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:6px;padding:.6rem}
+.transfert-act{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin-top:.6rem}
+.transfert-act .btn{padding:.55rem 1rem}
+.journal-actions{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem}
+.journal-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;margin-top:.9rem;font-size:.9rem;color:var(--muted)}
+.keep{display:inline-flex;align-items:center;gap:.4rem;cursor:pointer}
+.keep input{accent-color:var(--teal)}
+.note{font-size:.88rem;color:var(--muted)}
+.rules{margin:0;padding-left:1.15rem;font-size:.95rem}
+.rules li{margin-bottom:.35rem}
+
+footer{padding:2rem 0 3rem;font-size:.88rem;color:var(--muted)}
+footer p{margin:0 0 .5rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.seg.deux{grid-template-columns:repeat(2,1fr)}
+.copie.lien-copie textarea{min-height:6.5rem}
+.these em{white-space:normal}
+.merci{text-align:right}
+.merci p{max-width:26rem;margin-left:auto;font-style:italic}
+
+/* Atelier de dissertation */
+.btn.discret{background:none;color:var(--teal);border-color:var(--line);padding:.55rem .9rem;font-size:.88rem}
+.btn.discret:hover{background:var(--teal-soft);border-color:var(--teal)}
+.outil.court .actions{margin-top:.6rem}
+.outil.court .retour{font-size:1rem}
+.juge-partie{margin-top:1rem;padding-top:.3rem;border-top:1px solid var(--line)}
+.ensemble{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.1rem}
+.ensemble h3{font:400 1.3rem/1.25 var(--serif);margin:0 0 .3rem}
+header{padding-bottom:1.4rem}
+textarea.plan-champ{min-height:3.4rem;field-sizing:content;max-height:34rem}
+textarea.plan-champ.haut{min-height:7rem}
+textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
+.sujet-bloc{border-top:1px solid var(--line);padding-top:1.2rem;margin-bottom:1.4rem}
+.sujet-bloc .plan-lbl{margin-top:0}
+.sujet-fixe{font:400 1.45rem/1.3 var(--serif);margin:0;text-wrap:balance}
+.sujet-bloc .note{margin:.5rem 0 0}
+.sujet-bloc .status:empty{display:none}
+.etapes{list-style:none;margin:0 0 2rem;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem}
+.etapes button{width:100%;height:100%;font:400 .82rem/1.3 var(--sans);text-align:left;color:var(--muted);background:none;border:0;border-top:3px solid var(--line);padding:.5rem 0 .4rem;cursor:pointer}
+.etapes button{display:flex;flex-direction:column;justify-content:flex-start;gap:.05rem}
+.etapes span{display:block}
+.etapes button:hover{color:var(--teal)}
+.etapes .faite button{border-top-color:var(--teal)}
+.etapes button[aria-current]{color:var(--ink);font-weight:600;border-top-color:var(--ink)}
+@media (max-width:640px){.etapes{grid-template-columns:repeat(4,1fr);gap:.5rem .4rem}.etapes button{min-height:44px}}
+.etape:focus{outline:none}
+.etape h2{font:400 1.7rem/1.2 var(--serif);margin:0 0 .4rem}
+.intro-etape{color:var(--muted);margin:0 0 1.2rem}
+.etape>.plan-lbl,.sp-corps>.plan-lbl{margin-top:1.1rem}
+.etape>.note{margin:1rem 0 0}
+.rappel{margin:1.1rem 0 0;padding:.6rem .9rem;background:var(--teal-soft);border-radius:6px;font-size:.93rem}
+.rappel:empty{display:none}
+.rappel b{display:block;font-weight:600;font-size:.85rem;margin-bottom:.15rem}
+.rappel p{margin:0;white-space:pre-line}
+.rappel .lien{margin-top:.35rem;font-size:.85rem}
+.outil .actions{margin-top:.8rem}
+.outil .status{margin-top:.5rem;min-height:0}
+.outil .retour-bloc{margin-top:1.1rem}
+.outil .retour-bloc h3{font:400 1.2rem/1.2 var(--serif);margin:0 0 .4rem}
+.outil .retour{font-size:1.05rem}
+.outil .perime{font-size:.88rem;color:var(--muted);margin:0 0 .6rem}
+.outil details{font-size:.92rem;margin:.2rem 0 0}
+.outil details summary{cursor:pointer;color:var(--muted)}
+.outil details .history{margin-top:.6rem}
+.dev-partie{margin:0 0 2rem}
+.dev-partie>h3{font:600 1.12rem/1.4 var(--serif);margin:0 0 .5rem}
+.sous{border-top:1px solid var(--line)}
+.sous>summary{display:flex;gap:.7rem;align-items:baseline;padding:.75rem 0;cursor:pointer;list-style:none}
+.sous>summary::-webkit-details-marker{display:none}
+.sous>summary .num{flex:none;width:2.6rem;font-weight:600;color:var(--teal)}
+.sous>summary .arg-court{flex:1;min-width:0}
+.sous>summary .niv{flex:none;font-size:.85rem;color:var(--muted)}
+.sp-corps{padding:0 0 1.4rem 3.3rem}
+@media (max-width:560px){.sp-corps{padding-left:0}}
+.aides{margin:1rem 0 0;border-top:1px dashed var(--line)}
+.aides>details{padding:.6rem 0;border-bottom:1px dashed var(--line)}
+.aides>details>summary{cursor:pointer;color:var(--teal);font-size:.95rem}
+.aides .seg{grid-template-columns:1fr 1fr;margin-top:.3rem}
+.fin-partie{border-top:1px solid var(--line);padding-top:.6rem}
+.vide{padding:1rem 1.1rem;background:var(--teal-soft);border-radius:6px}
+.pas{justify-content:space-between;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:2rem}
+.manque{padding:.8rem 1.1rem;background:var(--teal-soft);border-radius:6px;margin:0 0 1.2rem;font-size:.95rem}
+.manque ul{margin:.3rem 0 0;padding-left:1.1rem}
+.copie-finale{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1.6rem 1.6rem 1.8rem 4.2rem;font:400 1.08rem/1.8 var(--serif);overflow-wrap:anywhere}
+.copie-finale::before{content:"";position:absolute;top:0;bottom:0;left:3rem;border-left:1.5px solid var(--margin)}
+.copie-finale h3{font:400 1.35rem/1.35 var(--serif);margin:0 0 1.2rem;text-wrap:balance}
+.copie-finale p{margin:0;text-indent:1.6rem;white-space:pre-line}
+.copie-finale .saut{height:1.3rem}
+@media (max-width:560px){.copie-finale{padding:1.1rem 1rem 1.3rem 2.1rem}.copie-finale::before{left:1.3rem}}
+@media print{
+  body{background:#fff;color:#000}
+  .top,header,nav,.sujet-bloc,.suite,.merci,.pas,.sans-impression,.etape>h2,.intro-etape,#manque,#mots{display:none!important}
+  .wrap{width:auto;margin:0}
+  .copie-finale{border:0;padding:0;background:#fff;color:#000}
+  .copie-finale::before{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap top"><a href="rubriques.html">Accueil</a></div>
+
+<header class="wrap">
+  <h1>Construire un plan de dissertation</h1>
+  <p class="lead">Faites juger chaque sous-partie, puis chaque partie, indépendamment du reste. Quand elles tiennent, faites évaluer le plan entier.</p>
+</header>
+
+<main class="wrap">
+  <div class="sujet-bloc">
+    <label for="question" class="plan-lbl">Sujet</label>
+    <select id="question"><option value="" selected disabled>Choisir un sujet…</option>
+<optgroup label="L’art"><option data-these="L’art nous détourne du réel.">L’art nous détourne-t-il du réel ?</option><option data-these="Tous les goûts se valent.">Tous les goûts se valent-ils ?</option><option data-these="L’art est un moyen d’accéder à la vérité.">L’art est-il un moyen d’accéder à la vérité ?</option></optgroup>
+<optgroup label="Le bonheur"><option data-these="Le bonheur est dans la satisfaction des désirs.">Le bonheur est-il dans la satisfaction des désirs ?</option><option data-these="La morale nous apprend à être heureux.">La morale nous apprend-elle à être heureux ?</option><option data-these="On peut décider d’être heureux.">Peut-on décider d’être heureux ?</option></optgroup>
+<optgroup label="La conscience"><option data-these="Je peux me connaître moi-même.">Puis-je me connaître moi-même ?</option><option data-these="Nous sommes transparents à nous-mêmes.">Sommes-nous transparents à nous-mêmes ?</option><option data-these="La conscience peut être un fardeau.">La conscience peut-elle être un fardeau ?</option></optgroup>
+<optgroup label="Le devoir"><option data-these="Il faut toujours dire la vérité.">Faut-il toujours dire la vérité ?</option><option data-these="Il faut un dieu pour fonder la morale.">Faut-il un dieu pour fonder la morale ?</option><option data-these="Faire son devoir, c’est renoncer à sa liberté.">Faire son devoir, est-ce renoncer à sa liberté ?</option></optgroup>
+<optgroup label="L’État"><option data-these="L’État est l’ennemi de la liberté.">L’État est-il l’ennemi de la liberté ?</option><option data-these="On peut vivre sans État.">Peut-on vivre sans État ?</option><option data-these="Il revient à l’État de décider ce qui est juste.">Revient-il à l’État de décider ce qui est juste ?</option></optgroup>
+<optgroup label="L’inconscient"><option data-these="On peut se connaître même si l’on a un inconscient.">Peut-on se connaître si l’on a un inconscient ?</option><option data-these="L’hypothèse de l’inconscient nous déresponsabilise.">L’hypothèse de l’inconscient nous déresponsabilise-t-elle ?</option><option data-these="L’inconscient est une simple hypothèse.">L’inconscient est-il une simple hypothèse ?</option></optgroup>
+<optgroup label="La justice"><option data-these="Être juste, c’est traiter tout le monde de la même façon.">Être juste, est-ce traiter tout le monde de la même façon ?</option><option data-these="Une loi peut être injuste.">Une loi peut-elle être injuste ?</option><option data-these="La justice se réduit à la loi.">La justice se réduit-elle à la loi ?</option></optgroup>
+<optgroup label="Le langage"><option data-these="Le langage trahit la pensée.">Le langage trahit-il la pensée ?</option><option data-these="Le langage est propre à l’homme.">Le langage est-il propre à l’homme ?</option><option data-these="Le langage permet d’agir.">Le langage permet-il d’agir ?</option></optgroup>
+<optgroup label="La liberté"><option data-these="Je suis libre de mes choix.">Suis-je libre de mes choix ?</option><option data-these="La liberté consiste à faire ce que l’on veut.">La liberté consiste-t-elle à faire ce que l’on veut ?</option><option data-these="Il suffit d’avoir le choix pour être libre.">Suffit-il d’avoir le choix pour être libre ?</option></optgroup>
+<optgroup label="La nature"><option data-these="L’homme fait partie de la nature.">L’homme fait-il partie de la nature ?</option><option data-these="La nature doit servir de modèle à nos actions.">La nature doit-elle servir de modèle à nos actions ?</option><option data-these="Il faut respecter la nature.">Faut-il respecter la nature ?</option></optgroup>
+<optgroup label="La religion"><option data-these="La croyance religieuse s’oppose à la raison.">La croyance religieuse s’oppose-t-elle à la raison ?</option><option data-these="La religion n’est qu’une illusion.">La religion n’est-elle qu’une illusion ?</option><option data-these="On peut se passer de religion.">Peut-on se passer de religion ?</option></optgroup>
+<optgroup label="La technique"><option data-these="La technique nous libère.">La technique nous libère-t-elle ?</option><option data-these="La technique est dangereuse.">La technique est-elle dangereuse ?</option><option data-these="La technique fait de nous les maîtres de la nature.">La technique fait-elle de nous les maîtres de la nature ?</option></optgroup>
+<optgroup label="Le temps"><option data-these="Le temps est notre ennemi.">Le temps est-il notre ennemi ?</option><option data-these="Le passé est fixé une fois pour toutes.">Le passé est-il fixé une fois pour toutes ?</option><option data-these="On peut échapper au temps.">Peut-on échapper au temps ?</option></optgroup>
+<optgroup label="Le travail"><option data-these="Le travail nous rend libres.">Le travail nous rend-il libres ?</option><option data-these="Le travail n’est qu’un moyen de gagner sa vie.">Le travail n’est-il qu’un moyen de gagner sa vie ?</option><option data-these="On peut être heureux sans travailler.">Peut-on être heureux sans travailler ?</option></optgroup>
+<optgroup label="La vérité"><option data-these="On peut être certain de quelque chose.">Peut-on être certain de quelque chose ?</option><option data-these="La science produit la vérité.">La science produit-elle la vérité ?</option><option data-these="La vérité dépend de chacun.">La vérité dépend-elle de chacun ?</option></optgroup>
+    </select>
+    <p class="sujet-fixe" id="sujet-fixe" hidden></p>
+    <p class="note" id="sujet-note">Le sujet choisi, votre travail commence et s’enregistre dans ce navigateur.</p>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div id="atelier" hidden>
+  <section class="etape">
+    <label class="plan-lbl" for="f-pb" style="margin-top:0">Problématique</label>
+    <textarea class="plan-champ" id="f-pb" data-f="pb" maxlength="650" placeholder="La question précise à laquelle votre plan répond."></textarea>
+    <p class="note" style="margin:.3rem 0 1.2rem">Elle n’est jugée que dans l’évaluation du plan entier : le plan y répond-il ? <a href="construire-une-problematique.html">Construire une problématique</a></p>
+        <details class="methode" id="methode">
+          <summary>Rappel de méthode</summary>
+          <div class="methode-corps">
+            <h3>Les trois parties</h3>
+            <ul>
+              <li>Partie I : une première réponse au problème. Partie II : la réponse opposée, défendue avec la même exigence.</li>
+              <li>Partie III : le dépassement. Elle donne une véritable réponse, jamais « ça dépend » : préciser une condition, changer de perspective ou hiérarchiser les deux réponses.</li>
+            </ul>
+            <h3>Dans chaque partie</h3>
+            <ul>
+              <li>Une thèse, énoncée clairement : une partie défend une idée, pas un auteur.</li>
+              <li>Deux ou trois sous-parties, avec un argument chacune, et pour chaque argument un exemple ou une référence, un seul. Pour viser l’excellence, trois sous-parties pertinentes dans chaque partie.</li>
+              <li>Les arguments vont du plus faible au plus fort : de l’expérience courante à la raison, puis à ce qui touche le cœur du problème.</li>
+            </ul>
+            <p style="margin:0"><a href="construire-le-plan.html">Construire le plan</a> · <a href="construire-une-problematique.html">Construire une problématique</a></p>
+          </div>
+        </details>
+    <div id="plan" style="margin-top:1.4rem"></div>
+    <div class="ensemble">
+      <h3>L’ensemble du plan</h3>
+      <p class="intro-etape">Quand vos parties sont prêtes, faites évaluer le plan entier : répond-il à la problématique, les parties I et II s’opposent-elles, la partie III dépasse-t-elle vraiment l’opposition ?</p>
+      <div data-outil="plan"></div>
+    </div>
+  </section>
+  </div>
+
+  <div class="suite">
+    <details id="travaux">
+      <summary>Mes plans</summary>
+      <p class="note" id="journal-empty">Vos plans apparaîtront ici. Ils restent dans ce navigateur, sur cet appareil. Pour en reprendre un commencé ailleurs, importez son code.</p>
+      <ol class="journal" id="journal-list"></ol>
+      <div class="transfert" id="transfert" hidden>
+        <label for="code-zone" id="code-titre">Code</label>
+        <output class="code-court" id="code-court" hidden></output>
+        <textarea id="code-zone" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        <div class="transfert-act">
+          <button type="button" class="btn" id="code-ok">Créer le code</button>
+          <button type="button" class="lien" id="code-fermer">Fermer</button>
+          <span class="note" id="code-etat" role="status" aria-live="polite"></span>
+        </div>
+        <p class="note" id="code-aide" style="margin:.6rem 0 0"></p>
+      </div>
+      <div class="journal-foot">
+        <label class="keep"><input type="checkbox" id="keep" checked> Garder sur cet appareil</label>
+        <span class="journal-actions">
+          <button type="button" class="lien" id="nouvelle" hidden>Commencer un autre sujet</button>
+          <button type="button" class="lien" id="journal-import">Importer un code</button>
+          <button type="button" class="lien" id="journal-clear" hidden>Tout effacer</button>
+        </span>
+      </div>
+      <p class="note" style="margin:.5rem 0 0">Sur un ordinateur partagé, décochez la case ou effacez avant de partir.</p>
+    </details>
+
+    <details>
+      <summary>À propos de cet outil</summary>
+      <ul class="rules">
+        <li>Une sous-partie est jugée sur son argument, son lien avec la thèse de la partie et son appui ; une partie, sur sa thèse et ses arguments ; le plan entier, sur sa réponse à la problématique et son mouvement. Les exemples et les références ne sont jugés que globalement.</li>
+        <li>Le retour ne note pas, ne tranche pas la question et ne propose jamais de thèse, d’argument ou d’exemple à votre place.</li>
+        <li>Les propos racistes, antisémites, sexistes, homophobes, transphobes ou discriminatoires, les insultes, les menaces et les contenus violents ou sexuels sont interdits et ne reçoivent pas de retour.</li>
+        <li>Les retours sont produits par une intelligence artificielle (Gemma, par Albert, le service d’intelligence artificielle de l’État). Ils peuvent contenir des erreurs. En cas de doute, demandez à votre professeur.</li>
+        <li>Quand vous demandez un retour, seul le passage concerné est transmis, sans nom ni pseudo. Ce site ne le conserve pas, sauf si vous créez un code d’export (gardé 48 heures) ; le relais garde seulement les retours pendant 30 jours, sous une empreinte chiffrée du texte, pour qu’un même texte reçoive toujours le même retour. Le texte est traité uniquement par Albert, le service de la Direction interministérielle du numérique (DINUM) : aucune entreprise privée d’intelligence artificielle ne le reçoit.</li>
+        <li>Le relais tient des statistiques anonymes : pour chaque retour, seulement la semaine, l’exercice, le sujet, la notion, le numéro de version et le niveau obtenu. Aucun texte, aucune adresse, aucun identifiant n’est enregistré.</li>
+        <li>Votre plan reste dans ce navigateur, jusqu’à ce que vous l’effaciez. Pour continuer sur un autre appareil, exportez-le depuis « Mes plans » : le relais le garde alors avec les derniers retours sous un code court, sans nom ni identifiant, pendant 48 heures, puis l’efface. Ne donnez ce code qu’à votre professeur.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<footer class="wrap merci">
+  <p>Un immense merci à Paul Hamel pour sa disponibilité, sa patience, ses efforts de vulgarisation de l’IA, ses nombreux retours et conseils, et son indéfectible gentillesse. Le présent outil lui doit énormément.</p>
+</footer>
+
+<script>
+(function(){
+  /* ── Atelier : une page qui réunit les outils existants. Chaque retour passe par le relais de l'outil concerné. ── */
+  var SOLO=true;   // vrai : la page ne contient que le plan
+  var R='.argumenter.workers.dev';
+  var URLS={arg:'https://philo'+R+'/api', ex:'https://philoexemple'+R+'/api', acc:'https://philoaccroche'+R+'/api', plan:'https://philoplan'+R+'/api', these:'https://philothese'+R+'/api'};
+  var CODE_URL='https://philo'+R+'/code', CODE_OUTIL=SOLO?'plans':'dissertations', CODE_PRE=SOLO?'PLA':'DIS';
+  var PAGES = {
+    "plan-bonheur.html":"Le bonheur : plan de cours","plan-conscience.html":"La conscience : plan de cours",
+    "plan-devoir.html":"Le devoir : plan de cours","plan-etat.html":"L’État : plan de cours",
+    "plan-inconscient.html":"L’inconscient : plan de cours","plan-justice.html":"La justice : plan de cours",
+    "plan-langage.html":"Le langage : plan de cours","plan-liberte.html":"La liberté : plan de cours",
+    "plan-nature.html":"La nature : plan de cours","plan-religion.html":"La religion : plan de cours",
+    "plan-technique.html":"La technique : plan de cours","plan-temps.html":"Le temps : plan de cours",
+    "plan-travail.html":"Le travail : plan de cours","plan-verite.html":"Science et vérité : plan de cours",
+    "comprendre-la-consigne.html":"Lire un sujet de dissertation","argumentation.html":"Argumenter",
+    "construire-une-problematique.html":"Construire une problématique","construire-le-plan.html":"Construire le plan",
+    "utiliser-un-exemple.html":"Utiliser une référence ou un exemple","construire-le-plan.html":"Construire le plan","construire-une-problematique.html":"Construire une problématique","methode-dissertation.html":"Construire une dissertation",
+    "reperes-conceptuels.html":"Réviser les repères conceptuels","bestiaire-sophismes.html":"Le bestiaire des sophismes",
+    "art-hume-sentiment.html":"Hume : opinion et sentiment",
+    "art-bourdieu.html":"Bourdieu : l’idéologie charismatique",
+    "art-kant.html":"Kant : le jugement de goût",
+    "art-arendt.html":"Arendt : l’œuvre d’art",
+    "art-hume-delicatesse.html":"Hume : la délicatesse du goût",
+    "bonheur-kant-difficulte.html":"Kant : la difficulté de définir le bonheur",
+    "bonheur-callicles.html":"Calliclès et Socrate : l’image des tonneaux",
+    "bonheur-epicure.html":"Épicure : les différents désirs",
+    "bonheur-rousseau.html":"Rousseau : les désirs et les facultés",
+    "bonheur-epictete.html":"Épictète : les opinions troublent les hommes",
+    "epictete.html":"Épictète : ce qui dépend de nous",
+    "bonheur-descartes-epictete.html":"Épictète et Descartes : acceptation et grandeur d’âme",
+    "bonheur-kant-digne.html":"Kant : se rendre digne du bonheur",
+    "bonheur-aristophane.html":"Aristophane : le mythe des moitiés séparées",
+    "bonheur-bergson.html":"Bergson : la joie, signe de la création",
+    "descartes-du-doute-au-cogito.html":"Descartes : du doute au cogito",
+    "conscience-hobbes.html":"Hobbes : objection au cogito de Descartes",
+    "conscience-hume.html":"Hume : le moi n’est qu’un faisceau de perceptions",
+    "conscience-sartre.html":"Sartre : condamné à être libre",
+    "devoir-kant-conscience.html":"Kant : la conscience, un tribunal intérieur",
+    "devoir-kant.html":"Kant : la bonne volonté et le devoir",
+    "devoir-rousseau-pitie.html":"Rousseau : la pitié, sentiment naturel",
+    "devoir-rousseau-conscience.html":"Rousseau : la conscience, instinct divin",
+    "devoir-holbach.html":"D’Holbach : fonder la morale sur la nature",
+    "devoir-durkheim.html":"Durkheim : le devoir comme fait social",
+    "devoir-nietzsche.html":"Nietzsche : morale du troupeau et mauvaise conscience",
+    "devoir-kropotkine.html":"Kropotkine : pourquoi serais-je moral ?",
+    "devoir-sartre.html":"Sartre : le dilemme moral d’un jeune homme",
+    "devoir-eichmann.html":"Arendt : Eichmann et l’impératif catégorique",
+    "etat-hobbes.html":"Hobbes : l’état de nature, guerre de tous contre tous",
+    "etat-nietzsche.html":"Nietzsche : l’État, le plus froid des monstres froids",
+    "etat-chapoutot.html":"Chapoutot : les nazis, ennemis de l’État ?",
+    "inconscient-leibniz.html":"Leibniz : les petites perceptions",
+    "inconscient-freud.html":"Freud : l’hypothèse de l’inconscient",
+    "inconscient-freud-psyche.html":"Freud : le ça, le moi et le surmoi",
+    "inconscient-freud-elisabeth.html":"Freud : le cas d’Élisabeth",
+    "justice-platon-gyges.html":"Platon : le mythe de l’anneau de Gygès",
+    "justice-platon-lois.html":"Platon : pourquoi avoir des lois ?",
+    "justice-hobbes.html":"Hobbes : qu’est-ce qu’une bonne loi ?",
+    "justice-smith.html":"Smith : la justice et la négligence",
+    "justice-rawls.html":"Rawls : l’intuitionnisme en matière de justice",
+    "langage-descartes.html":"Descartes : le langage, propre de l’homme",
+    "langage-saussure.html":"Saussure : l’arbitraire du signe",
+    "langage-wittgenstein.html":"Wittgenstein : usage et signification",
+    "langage-austin.html":"Austin : la performativité",
+    "langage-klemperer.html":"Klemperer : la langue du Troisième Reich",
+    "spinoza-lettre-a-schuller.html":"Spinoza : l’ignorance des causes déterminantes",
+    "nature-genese.html":"Genèse : la domination de l’homme sur la nature",
+    "nature-aristote.html":"Aristote : voix, parole et langage animal",
+    "nature-pascal.html":"Pascal : ruches et hommes",
+    "nature-descartes.html":"Descartes : maîtres et possesseurs de la nature",
+    "nature-galilee.html":"Galilée : l’univers, un livre écrit en langue mathématique",
+    "nature-mill.html":"Mill : faut-il suivre la nature ?",
+    "nature-jacob.html":"Jacob : le refus de la finalité comme principe explicatif",
+    "nature-descola.html":"Descola : la nature des Modernes",
+    "religion-kant.html":"Kant : l’existence de Dieu comme nécessité morale",
+    "religion-marx.html":"Marx : la religion est l’opium du peuple",
+    "religion-nietzsche.html":"Nietzsche : la mort de Dieu",
+    "religion-preuves-dieu.html":"Les principales preuves et réfutations de l’existence de Dieu",
+    "technique-aristote.html":"Aristote : la main, instrument des instruments",
+    "technique-bacon.html":"Bacon : vaincre la nature en lui obéissant",
+    "technique-heidegger.html":"Heidegger : le Rhin, de fleuve à ressource",
+    "technique-arendt.html":"Arendt : animal laborans et homo faber",
+    "technique-levinas.html":"Lévinas : défendre l’homme contre la technique ?",
+    "science-nietzsche.html":"Nietzsche : méthode et esprit scientifique",
+    "science-descartes.html":"Descartes : le bon sens ne suffit pas, il faut une méthode",
+    "science-peirce.html":"Peirce : quatre manières de fixer nos croyances",
+    "science-nietzsche-foi.html":"Nietzsche contre lui-même : la science repose sur une croyance",
+    "science-popper.html":"Popper : le critère de démarcation",
+    "science-duhem.html":"Duhem : une expérience ne réfute jamais une hypothèse isolée",
+    "science-bernard.html":"Bernard : le savant doit douter de ses propres idées",
+    "science-freud.html":"Freud : la psychanalyse se veut une science",
+    "science-poincare.html":"Poincaré : science et vérité",
+    "science-kant.html":"Kant : nous ne connaissons que des phénomènes",
+    "science-comte.html":"Comte : la science cherche des lois, non des causes",
+    "science-bergson.html":"Bergson : une autre connaissance, l’intuition",
+    "temps-bergson.html":"Bergson : l’exemple de l’eau sucrée",
+    "temps-proust.html":"Proust : l’extra-temporalité",
+    "temps-einstein.html":"Einstein : temps du physicien et temps psychologique",
+    "temps-sartre.html":"Sartre : passé et présent",
+    "travail-genese.html":"Genèse 3 : le travail comme punition",
+    "travail-aristote.html":"Aristote : citoyen et travail",
+    "travail-hegel.html":"Kojève : le maître et le serviteur",
+    "travail-marx-specificite.html":"Marx : la spécificité du travail humain",
+    "travail-marx-alienation.html":"Marx : l’aliénation par le travail",
+    "travail-russell.html":"Russell : éloge de l’oisiveté",
+    "verite-platon.html":"Platon : le mythe de la caverne",
+    "pascal.html":"Pascal : le cœur et le pari",
+    "verite-hume.html":"Hume : croyance raisonnable",
+    "verite-russell.html":"Russell : la poule inductiviste",
+    "verite-james.html":"James : le pragmatisme",
+    "verite-rousseau.html":"Rousseau : dire faux et mentir",
+    "verite-kant.html":"Kant : mensonge et devoir"
+  };
+  var AUTEURS=[];
+  var ETAPES=['Termes','Problématique','Plan','Développement','Conclusion','Introduction','Copie'];
+  var ROM=['I','II','III'], NB=[1,2,3];
+  var PREC={vague:'à retravailler',a_preciser:'perfectible',precis:'satisfaisant',excellent:'excellent'}, ORDER={vague:0,a_preciser:1,precis:2,excellent:3};
+  var ROLES={I:'première réponse',II:'réponse opposée',III:'dépassement'};
+  var $=function(id){ return document.getElementById(id) };
+  var calme=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+
+  /* ── État : D = la dissertation ouverte. f = les textes, t = les retours (par exercice). ── */
+  var D=null, etape=SOLO?3:1, busy=false, outils={};
+  function neuf(q){ return {id:Date.now(), date:Date.now(), question:q, etape:SOLO?3:1, f:{}, t:{}} }
+  function val(k){ return D && typeof D.f[k]==='string' ? D.f[k].trim() : '' }
+
+  function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e }
+  function bouton(cls,txt,fn){ var b=el('button',cls,txt); b.type='button'; b.addEventListener('click',fn); return b }
+  function champ(k,label,max,cls,parent){
+    var l=el('label','plan-lbl',label); l.htmlFor='f-'+k;
+    var t=el('textarea','plan-champ'+(cls?' '+cls:'')); t.id='f-'+k; t.dataset.f=k; t.maxLength=max;
+    parent.appendChild(l); parent.appendChild(t); return t;
+  }
+  function say(m,err){ $('status').textContent=m; $('status').classList.toggle('err',!!err) }
+
+  /* ── Sujet ── */
+  var q=$('question');
+  function optionDe(s){ return [].filter.call(q.options,function(o){ return o.value===s && !o.disabled })[0] }
+  function theseDuSujet(){ var o=optionDe(D.question); return o ? o.dataset.these||'' : '' }
+  function notion(){ var o=optionDe(D.question); return o && o.parentNode.label || '' }
+
+  /* ── Construction du plan (étape 3) et du développement (étape 4) ── */
+  ROM.forEach(function(p){
+    var fs=el('fieldset','partie'); fs.appendChild(el('legend','','Partie '+p+' : '+ROLES[p]));
+    champ('t'+p,'Thèse défendue dans la partie, en une phrase',200,'',fs);
+    NB.forEach(function(k){
+      var s=el('div','sp'); s.appendChild(el('p','sp-num',p+'.'+k+(k===3?' (facultatif)':'')));
+      champ('a'+p+k,'Argument',500,'',s); champ('e'+p+k,'Exemple ou référence philosophique',500,'',s); fs.appendChild(s);
+      var hs=el('div'); s.appendChild(hs); morceau('s'+p+k,hs,p,k);
+    });
+    var hp=el('div','juge-partie'); fs.appendChild(hp); morceau('q'+p,hp,p,0);
+    $('plan').appendChild(fs);
+
+    if(!$('dev')) return;
+    var bloc=el('div','dev-partie'); bloc.id='dev-'+p; bloc.appendChild(el('h3','')); 
+    NB.forEach(function(k){ bloc.appendChild(sousPartie(p,k)) });
+    var fin=el('div','fin-partie');
+    champ('tr'+p, p==='III' ? 'Bilan de la partie III' : 'Bilan de la partie '+p+' et transition vers la partie '+ROM[ROM.indexOf(p)+1], 1200,'',fin);
+    fin.appendChild(el('p','note', p==='III' ? 'Ce que cette partie a établi.' : 'Ce que cette partie a établi, puis pourquoi il faut aller plus loin.'));
+    bloc.appendChild(fin); $('dev').appendChild(bloc);
+  });
+
+  /* Retour sur un morceau du plan, jugé indépendamment du reste : k = 1 à 3 pour une sous-partie, 0 pour la partie entière. */
+  function ligneSP(p,k){ var a=val('a'+p+k), e=val('e'+p+k); return a||e ? p+'.'+k+' '+(a||'—')+(e?' ('+e+')':'') : '' }
+  function morceau(cle,h,p,k){
+    outil(cle,h,{url:URLS.plan, min:1, vide:'', court:!!k, bouton:k?'Juger cette sous-partie':'Juger la partie '+p, rebouton:k?'Juger de nouveau cette sous-partie':'Juger de nouveau la partie '+p,
+      manque:function(){ if(!val('t'+p)) return 'Écrivez d’abord la thèse de la partie '+p+'.'; if(k) return val('a'+p+k)?'':'Écrivez d’abord l’argument.'; return NB.some(function(n){ return val('a'+p+n) })?'':'Écrivez d’abord vos arguments.' },
+      texte:function(){ return [p+'. '+val('t'+p)].concat(k?[ligneSP(p,k)]:NB.map(function(n){ return ligneSP(p,n) }).filter(Boolean)).join('\n') },
+      ctx:function(){ return D.question },
+      corps:function(){ var c={question:D.question, plan:lirePlan(), portee:k?'SOUS':'PARTIE', partie:ROM.indexOf(p)}; if(k) c.sous=k-1; return c }});
+  }
+  /* Morceaux jugés satisfaisants et inchangés depuis : l'évaluation d'ensemble n'y revient pas. */
+  function acquis(){ var L=[]; ROM.forEach(function(p){ [0].concat(NB).forEach(function(k){ var o=outils[k?'s'+p+k:'q'+p], s=suivi(o), x=s&&s.v[s.v.length-1]; if(x && x.texte===o.texte().trim() && ORDER[x.precision]>=2) L.push(k?p+'.'+k:p) }) }); return L }
+
+  function sousPartie(p,k){
+    var id=p+k, d=el('details','sous'); d.id='sous-'+id;
+    var s=el('summary'); s.appendChild(el('span','num',p+'.'+k)); s.appendChild(el('span','arg-court')); s.appendChild(el('span','niv')); d.appendChild(s);
+    var c=el('div','sp-corps'); d.appendChild(c);
+    var r=el('div','rappel'); r.id='rap-'+id; r.style.marginTop='0'; c.appendChild(r);
+    champ('p'+id,'Votre paragraphe',4000,'redaction',c);
+    var h=el('div'); c.appendChild(h);
+    outil('p'+id,h,{url:URLS.arg, local:true, min:40, vide:'Rédigez d’abord votre paragraphe.', champ:'p'+id,
+      manque:function(){ return val('t'+p) ? '' : 'Écrivez d’abord la thèse de la partie '+p+' dans le plan : le retour s’appuie sur elle.' },
+      texte:function(){ return val('p'+id) }, ctx:function(){ return D.question+'|'+val('t'+p) },
+      corps:function(){ return {question:D.question, exercice:'SOUTENIR', format:'DETAILLE', argument:val('p'+id), these:val('t'+p), notion:notion()} }});
+
+    var a=el('div','aides'); c.appendChild(a);
+    /* Travailler l'exemple */
+    var dx=el('details'); dx.appendChild(el('summary','','Travailler mon exemple')); a.appendChild(dx);
+    var seg=el('fieldset'); seg.style.cssText='border:0;margin:.6rem 0 0;padding:0;min-width:0';
+    var lg=el('legend','plan-lbl these-sujet'); seg.appendChild(lg);
+    var sg=el('div','seg');
+    [['SOUTENIR','La soutient'],['REFUTER','La réfute']].forEach(function(x){
+      var l=el('label'), i=el('input'); i.type='radio'; i.name='dir-'+id; i.value=x[0]; i.dataset.r='d'+id; l.appendChild(i); l.appendChild(document.createTextNode(x[1])); sg.appendChild(l) });
+    seg.appendChild(sg); dx.appendChild(seg);
+    champ('x'+id,'L’exemple : une situation précise',1500,'',dx); champ('l'+id,'Ce qu’il montre',1000,'',dx);
+    var hx=el('div'); dx.appendChild(hx);
+    outil('x'+id,hx,{url:URLS.ex, min:15, vide:'Décrivez d’abord votre exemple.', champ:'x'+id,
+      manque:function(){ return D.f['d'+id] ? '' : 'Dites d’abord si l’exemple soutient ou réfute la thèse.' },
+      texte:function(){ return val('x'+id)+'\n'+val('l'+id) }, ctx:function(){ return D.question+'|'+D.f['d'+id] },
+      corps:function(){ return {mode:'SUJET', question:D.question, direction:D.f['d'+id], page:'', exemple:val('x'+id), lien:val('l'+id)} },
+      ajouter:function(){ return (val('x'+id)+' '+val('l'+id)).trim() }, vers:'p'+id});
+    /* Travailler la référence */
+    var dr=el('details'); dr.appendChild(el('summary','','Travailler ma référence philosophique')); a.appendChild(dr);
+    var ls=el('label','plan-lbl','Texte étudié sur le site'); ls.htmlFor='f-r'+id; dr.appendChild(ls);
+    var se=el('select'); se.id='f-r'+id; se.dataset.f='r'+id; var o0=el('option','','Choisir un texte…'); o0.value=''; se.appendChild(o0);
+    AUTEURS.forEach(function(g){ var og=el('optgroup'); og.label=g[0]; g[1].forEach(function(x){ var o=el('option','',x[1]); o.value=x[0]; og.appendChild(o) }); se.appendChild(og) });
+    dr.appendChild(se);
+    var lien=el('a','note','Relire le texte'); lien.id='lire-'+id; lien.target='_blank'; lien.rel='noopener'; lien.hidden=true; dr.appendChild(lien);
+    champ('m'+id,'La thèse de l’auteur, avec vos propres mots',1500,'',dr);
+    var hr=el('div'); dr.appendChild(hr);
+    outil('m'+id,hr,{url:URLS.these, min:30, vide:'Écrivez d’abord la thèse de l’auteur en une ou deux phrases.', champ:'m'+id,
+      manque:function(){ return D.f['r'+id] ? '' : 'Choisissez d’abord un texte.' },
+      texte:function(){ return val('m'+id) }, ctx:function(){ return D.f['r'+id]||'' },
+      corps:function(){ return {page:D.f['r'+id], texte:val('m'+id)} },
+      ajouter:function(){ return val('m'+id) }, vers:'p'+id});
+    return d;
+  }
+
+  /* ── Un exercice avec retour : bouton, attente, retour, versions ── */
+  function outil(cle,hote,o){
+    hote.classList.add('outil'); o.cle=cle; o.hote=hote; outils[cle]=o;
+    var act=el('div','actions'); o.bouton=o.bouton||'Recevoir un retour'; o.rebouton=o.rebouton||'Recevoir un nouveau retour'; if(o.court) hote.classList.add('court');
+    o.envoi=bouton(o.court?'btn discret':'btn',o.bouton,function(){ envoyer(o) }); act.appendChild(o.envoi);
+    if(o.ajouter) act.appendChild(bouton('lien','Ajouter à mon paragraphe',function(){
+      var t=o.ajouter(); if(!t){ dire(o,o.vide,true); return }
+      var a=val(o.vers); if(a.indexOf(t)>=0){ dire(o,'Ce passage est déjà dans votre paragraphe.'); return }
+      poser(o.vers,(a?a+'\n':'')+t); dire(o,'Ajouté à la fin de votre paragraphe.'); }));
+    hote.appendChild(act);
+    o.status=el('p','status'); o.status.setAttribute('role','status'); o.status.setAttribute('aria-live','polite'); hote.appendChild(o.status);
+    o.attente=el('div','attente'); o.attente.hidden=true; o.attente.setAttribute('aria-hidden','true'); hote.appendChild(o.attente);
+    o.res=el('div','retour-bloc'); o.res.hidden=true; o.res.tabIndex=-1; hote.appendChild(o.res);
+  }
+  function dire(o,m,err){ o.status.textContent=m; o.status.classList.toggle('err',!!err) }
+  function texteLangue(l){ return (l||[]).map(function(c){ return '« '+c.fautif+' » → « '+c.correct+' »'+(c.regle?' ('+c.regle+')':'') }) }
+  /* Les retours d'un exercice, seulement s'ils portent encore sur la même thèse, le même texte d'auteur, etc. */
+  function suivi(o){ var t=D && D.t[o.cle]; return t && t.ctx===o.ctx() ? t : null }
+
+  function envoyer(o){
+    if(!D || busy) return;
+    var m=o.manque ? o.manque() : ''; if(m){ dire(o,m,true); return }
+    var A=o.texte().trim(); if(A.length<o.min){ dire(o,o.vide,true); if(o.champ) $('f-'+o.champ).focus(); return }
+    var s=suivi(o), v=s?s.v:[], prev=v.length?v[v.length-1]:null;
+    if(prev && prev.texte===A){ dire(o,'Votre texte n’a pas changé depuis le dernier retour.',true); return }
+    var corps=o.corps(), ctx=o.ctx(), moi=D;
+    if(prev){
+      corps.version_precedente = o.local ? prev.texte : prev.version||prev.texte; corps.retour_precedent=prev.retour;
+      if(prev.precision) corps.precision_precedente=prev.precision; if(prev.sig) corps.signature_precedente=prev.sig;
+      if(o.local) corps.numero=s.n+1;
+      corps.retours_anterieurs=v.slice(-4,-1).map(function(x){ return x.retour }); corps.signatures_anterieures=v.slice(-4,-1).map(function(x){ return x.sigr||'' });
+    }
+    busy=true; o.envoi.disabled=true; dire(o,'Lecture de votre texte…'); o.attente.textContent=''; o.attente.appendChild(el('span')); o.attente.hidden=false;
+    var t1=setTimeout(function(){ dire(o,'Rédaction du retour…') },4000);
+    var ctrl=('AbortController' in window)?new AbortController():null, t2=setTimeout(function(){ if(ctrl) ctrl.abort() },60000);
+    var fin=function(){ clearTimeout(t1); clearTimeout(t2); busy=false; o.envoi.disabled=false; o.attente.hidden=true };
+    fetch(o.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps),signal:ctrl?ctrl.signal:undefined}).then(function(r){
+      return r.json().catch(function(){ return {} }).then(function(j){
+        if(!r.ok || typeof j.retour!=='string'){ var e=new Error('relais'); e.detail = /ALBERT_API_KEY/.test(j.detail||'') ? 'Ce retour n’est pas encore disponible.' : j.detail || (r.status===429 ? 'Le service est très demandé : réessayez dans une minute.' : 'Le service ne répond pas pour le moment.'); throw e }
+        return j });
+    }).then(function(j){
+      fin(); dire(o,'');
+      if(D!==moi) return;
+      var bon=!j.motif || j.motif==='aucun' || j.motif==='donnees_personnelles';
+      if(bon && PREC[j.precision]){
+        if(!s) s=D.t[o.cle]={ctx:ctx,n:0,v:[]};
+        s.n++; s.v.push({texte:A, version:j.version||'', retour:j.retour+((j.langue&&j.langue.length)?'\n\nOrthographe et accords : '+texteLangue(j.langue).join(' ; ')+'.':''), brut:j.retour, langue:j.langue||[], page:j.page||null, precision:j.precision, sig:j.signature||null, sigr:j.signature_retour||null});
+        s.v=s.v.slice(-5); sauver(true);
+        afficher(o);
+      } else afficher(o,j);
+      majNiveaux(); majEtapes();
+      o.res.focus({preventScroll:true}); o.res.scrollIntoView({behavior:calme,block:'nearest'});
+    }).catch(function(e){
+      fin(); dire(o,(e && e.name==='AbortError' ? 'Le service met trop de temps à répondre.' : e && e.detail ? e.detail : 'Connexion impossible. Vérifiez votre accès à Internet.')+' Votre texte est gardé : vous pouvez continuer sans ce retour.',true);
+    });
+  }
+
+  function afficher(o,special){
+    var b=o.res; b.textContent=''; var s=suivi(o), v=s?s.v:[], x=special||v[v.length-1];
+    if(!x){ b.hidden=true; o.envoi.textContent=o.bouton; return }
+    b.classList.toggle('alerte',!!special); b.appendChild(el('h3','','Retour'));
+    if(!special){
+      if(x.texte!==o.texte().trim()) b.appendChild(el('p','perime','Vous avez modifié votre texte depuis ce retour.'));
+      var pr=el('div','prec'), ol=el('ol','prec-scale'); ol.setAttribute('aria-hidden','true');
+      Object.keys(PREC).forEach(function(k){ var li=el('li',k===x.precision?'on':'',PREC[k]); li.dataset.v=k; ol.appendChild(li) });
+      pr.appendChild(ol); pr.appendChild(el('span','sr','Niveau : '+PREC[x.precision]+'.'));
+      var av=v[v.length-2]; if(av && ORDER[x.precision]>ORDER[av.precision]) pr.appendChild(el('span','prec-delta','En progrès par rapport à la version précédente.'));
+      b.appendChild(pr);
+    }
+    var rt=el('div','retour');
+    String(special?x.retour:x.brut||x.retour).split(/\n\s*\n/).map(function(t){ return t.trim() }).filter(Boolean).forEach(function(t,i){
+      var p=el('p',i===1?'piste':''); if(i===1 && !special) p.appendChild(el('span','piste-titre',x.precision==='precis'?'Vers l’excellence':x.precision==='excellent'?'Pour aller plus loin':'Pour progresser'));
+      p.appendChild(document.createTextNode(t)); rt.appendChild(p) });
+    b.appendChild(rt);
+    if(x.langue && x.langue.length){ var lg=el('div','langue'); lg.appendChild(el('span','piste-titre','Orthographe et accords')); var ul=el('ul'); texteLangue(x.langue).forEach(function(t){ ul.appendChild(el('li','',t)) }); lg.appendChild(ul); b.appendChild(lg) }
+    if(x.page && Object.prototype.hasOwnProperty.call(PAGES,x.page)){ var a=el('a','page-link'); a.href=x.page; a.target='_blank'; a.rel='noopener'; a.appendChild(el('small','','À relire')); a.appendChild(el('span','',PAGES[x.page])); b.appendChild(a) }
+    if(v.length>1 && !special){ var d=el('details'); d.appendChild(el('summary','','Versions précédentes ('+(v.length-1)+')')); var h=el('ol','history');
+      v.slice(0,-1).reverse().forEach(function(y){ var li=el('li'); li.appendChild(el('b','','Niveau : '+PREC[y.precision])); li.appendChild(el('p','arg',y.texte)); li.appendChild(el('p','ret',y.retour)); h.appendChild(li) });
+      d.appendChild(h); b.appendChild(d) }
+    o.envoi.textContent = special ? o.bouton : o.rebouton; b.hidden=false;
+  }
+
+  /* Exercices des étapes 2, 3 et 6 */
+  function hote(k){ return document.querySelector('[data-outil="'+k+'"]') }
+  function lirePlan(){ return {problematique:val('pb'), parties:ROM.map(function(p){ return {these:val('t'+p), sous:NB.map(function(k){ return {argument:val('a'+p+k), appui:val('e'+p+k)} })} })} }
+  function planTexte(){ var L=['Problématique : '+(val('pb')||'—')];
+    ROM.forEach(function(p){ L.push('',p+'. '+(val('t'+p)||'—')); NB.forEach(function(k){ var a=val('a'+p+k), e=val('e'+p+k); if(a||e) L.push('   '+p+'.'+k+' '+(a||'—')+(e?' ('+e+')':'')) }) }); return L.join('\n') }
+  if(hote('pb')) outil('pb',hote('pb'),{url:URLS.arg, local:true, min:15, vide:'Écrivez d’abord votre problématique.', champ:'pb', texte:function(){ return val('pb') }, ctx:function(){ return D.question },
+    corps:function(){ return {question:D.question, exercice:'PROBLEME', format:'DETAILLE', argument:val('pb'), notion:notion()} }});
+  outil('plan',hote('plan'),{url:URLS.plan, min:1, vide:'', bouton:'Évaluer le plan entier', rebouton:'Évaluer de nouveau le plan entier', texte:planTexte, ctx:function(){ return D.question },
+    manque:function(){ var m=ROM.filter(function(p){ return !val('t'+p) }); if(m.length) return 'Écrivez la thèse de chaque partie (il manque : '+m.join(', ')+').';
+      var n=0; ROM.forEach(function(p){ NB.forEach(function(k){ if(val('a'+p+k)) n++ }) }); return n<3 ? 'Écrivez au moins un argument par partie.' : '' },
+    corps:function(){ return {question:D.question, plan:lirePlan(), acquis:acquis()} }});
+  if(hote('acc')) outil('acc',hote('acc'),{url:URLS.acc, min:30, vide:'Écrivez d’abord votre accroche.', champ:'acc', texte:function(){ return val('acc') }, ctx:function(){ return D.question },
+    corps:function(){ return {question:D.question, accroche:val('acc')} }});
+
+  /* ── Saisie, rappels, niveaux ── */
+  function poser(k,t){ D.f[k]=t; var c=$('f-'+k); if(c) c.value=t; sauver(); rafraichir() }
+  function remplir(){
+    [].forEach.call(document.querySelectorAll('[data-f]'),function(c){ c.value=D.f[c.dataset.f]||'' });
+    [].forEach.call(document.querySelectorAll('[data-r]'),function(c){ c.checked=D.f[c.dataset.r]===c.value });
+    [].forEach.call(document.querySelectorAll('.these-sujet'),function(l){ l.textContent='Par rapport à la thèse « '+theseDuSujet()+' », l’exemple :' });
+    Object.keys(outils).forEach(function(k){ dire(outils[k],''); afficher(outils[k]) });
+  }
+  var TITRES={termes:'Vos notes sur les termes', pb:'Votre problématique', trI:'Fin de votre partie I', trII:'Fin de votre partie II', trIII:'Fin de votre partie III'};
+  var REPRISE={trI:'bI',trII:'bII',trIII:'bIII'};
+  function rafraichir(){
+    if(!D) return;
+    [].forEach.call(document.querySelectorAll('[data-rappel]'),function(r){ var k=r.dataset.rappel, t=val(k); r.textContent=''; if(!t) return;
+      r.appendChild(el('b','',r.dataset.titre||TITRES[k])); r.appendChild(el('p','',t));
+      var c=REPRISE[k]; if(c && !val(c)) r.appendChild(bouton('lien','Partir de ce texte',function(){ poser(c,t); $('f-'+c).focus() })) });
+    if(SOLO){ majEtapes(); return }
+    var total=0;
+    ROM.forEach(function(p){ var n=0;
+      NB.forEach(function(k){ var id=p+k, a=val('a'+id), e=val('e'+id), vu=!!(a||e||val('p'+id)); $('sous-'+id).hidden=!vu; if(vu) n++;
+        document.querySelector('#sous-'+id+' .arg-court').textContent=a||'Sous-partie sans argument';
+        var r=$('rap-'+id); r.textContent='';
+        if(a||e){ r.appendChild(el('b','','Dans votre plan')); r.appendChild(el('p','',[a,e?'Exemple ou référence : '+e:''].filter(Boolean).join('\n')));
+          if(!val('p'+id)) r.appendChild(bouton('lien','Partir de ces notes',function(){ poser('p'+id,[a,e].filter(Boolean).join('\n')); $('f-p'+id).focus() })) }
+        var pg=D.f['r'+id], l=$('lire-'+id); l.hidden=!PAGES_OK(pg); if(!l.hidden) l.href=pg; });
+      $('dev-'+p).hidden=!n && !val('t'+p); total+=n;
+      document.querySelector('#dev-'+p+'>h3').textContent=p+'. '+(val('t'+p)||'Thèse à écrire dans le plan');
+    });
+    $('dev-vide').hidden=total>0; majNiveaux(); majEtapes();
+  }
+  function PAGES_OK(p){ return !!p && /^[a-z0-9-]+\.html$/.test(p) }
+  function majNiveaux(){ if(SOLO) return; ROM.forEach(function(p){ NB.forEach(function(k){ var id=p+k, s=suivi(outils['p'+id]), t=val('p'+id);
+    document.querySelector('#sous-'+id+' .niv').textContent = s ? PREC[s.v[s.v.length-1].precision] : t ? 'rédigée' : 'à rédiger' }) }) }
+  function sousEcrites(){ var L=[]; ROM.forEach(function(p){ NB.forEach(function(k){ if(val('a'+p+k)||val('p'+p+k)) L.push(p+k) }) }); return L }
+  function faites(){ var so=sousEcrites(), tout=function(a){ return a.every(function(k){ return !!val(k) }) };
+    return [!!val('termes'), !!val('pb'), tout(['tI','tII','tIII']) && ROM.every(function(p){ return !!val('a'+p+1) && !!val('a'+p+2) }),
+      so.length>0 && so.every(function(i){ return !!val('p'+i) }) && tout(['trI','trII','trIII']), tout(['bI','bII','bIII','rep']), tout(['acc','defs','annonce']), false] }
+  function majEtapes(){ if(SOLO) return; var F=faites(); F[6]=F.slice(1,6).every(Boolean);
+    [].forEach.call($('etapes').children,function(li,i){ li.classList.toggle('faite',F[i]); var b=li.firstChild; b.setAttribute('aria-label','Étape '+(i+1)+' : '+ETAPES[i]+(F[i]?' (faite)':'')); if(i+1===etape) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current') }) }
+  if(!SOLO) ETAPES.forEach(function(t,i){ var li=el('li'); var b=bouton('','',function(){ aller(i+1) }); b.appendChild(el('span','',i+1)); b.appendChild(el('span','',t)); li.appendChild(b); $('etapes').appendChild(li) });
+
+  function aller(n,muet){
+    if(SOLO){ rafraichir(); sauver(); return }
+    etape=n; D.etape=n; for(var i=1;i<=7;i++) $('etape-'+i).hidden=i!==n;
+    $('precedente').hidden=n===1; $('suivante').hidden=n===7; if(n<7) $('suivante').textContent='Continuer : '+ETAPES[n].toLowerCase();
+    rafraichir(); Object.keys(outils).forEach(function(k){ if(suivi(outils[k]) || !outils[k].res.classList.contains('alerte')) afficher(outils[k]) });
+    if(n===4){ var ouv=document.querySelector('.sous[open]'); if(!ouv){ var so=sousEcrites(), pr=so.filter(function(i){ return !val('p'+i) })[0]||so[0]; if(pr) $('sous-'+pr).open=true } }
+    if(n===7) copie();
+    sauver(); if(!muet){ $('etape-'+n).focus({preventScroll:true}); $('atelier').scrollIntoView({behavior:calme,block:'start'}) }
+  }
+  if(!SOLO) $('precedente').addEventListener('click',function(){ aller(etape-1) }); if(!SOLO) $('suivante').addEventListener('click',function(){ aller(etape+1) });
+  document.addEventListener('click',function(e){ var b=e.target.closest && e.target.closest('[data-aller]'); if(b && D) aller(+b.dataset.aller) });
+  var tr=null;
+  $('atelier').addEventListener('input',function(e){ var c=e.target; if(!D) return;
+    if(c.dataset.f) D.f[c.dataset.f]=c.value; else if(c.dataset.r) D.f[c.dataset.r]=c.value; else return;
+    clearTimeout(tr); tr=setTimeout(function(){ sauver(); rafraichir() },400) });
+  $('atelier').addEventListener('change',function(e){ var c=e.target; if(D && (c.dataset.r || c.tagName==='SELECT')){ D.f[c.dataset.r||c.dataset.f]=c.value; sauver(); rafraichir(); Object.keys(outils).forEach(function(k){ afficher(outils[k]) }) } });
+  window.addEventListener('pagehide',function(){ sauver() });
+
+  /* ── La copie ── */
+  /* Un passage = un paragraphe : les retours à la ligne du brouillon disparaissent, les signes doubles ne passent pas à la ligne. */
+  function par(k){ return val(k).replace(/\s*\n\s*/g,' ').replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0') }
+  function blocs(){ var B=[], intro=['acc','defs','pb','annonce'].map(par).filter(Boolean); if(intro.length) B.push(intro);
+    ROM.forEach(function(p){ var b=NB.map(function(k){ return par('p'+p+k) }).concat(par('tr'+p)).filter(Boolean); if(b.length) B.push(b) });
+    var c=['bI','bII','bIII','rep'].map(par).filter(Boolean); if(c.length) B.push([c.join(' ')]); return B }
+  function texteCopie(){ return [D.question].concat(blocs().map(function(b){ return b.join('\n') })).join('\n\n') }
+  function copie(){
+    var c=$('copie'), B=blocs(); c.textContent=''; c.appendChild(el('h3','',D.question));
+    if(!B.length) c.appendChild(el('p','','Rien n’est encore rédigé.'));
+    B.forEach(function(b,i){ if(i) c.appendChild(el('div','saut')); b.forEach(function(t){ c.appendChild(el('p','',t)) }) });
+    var n=(B.map(function(b){ return b.join(' ') }).join(' ').match(/[\p{L}\p{N}]+/gu)||[]).length; $('mots').textContent=n+(n>1?' mots':' mot');
+    var M=[], so=sousEcrites().filter(function(i){ return !val('p'+i) }).map(function(i){ return i.replace(/(\d)$/,'.$1') });
+    var L={acc:['l’accroche',6],defs:['la définition des termes',6],pb:['la problématique',2],annonce:['l’annonce du plan',6],trI:['la transition vers la partie II',4],trII:['la transition vers la partie III',4],trIII:['le bilan de la partie III',4],bI:['le bilan de la partie I dans la conclusion',5],bII:['le bilan de la partie II dans la conclusion',5],bIII:['le bilan de la partie III dans la conclusion',5],rep:['la réponse à la question',5]};
+    if(!sousEcrites().length) M.push(['les sous-parties',3]); else if(so.length) M.push([(so.length>1?'les sous-parties ':'la sous-partie ')+so.join(', '),4]);
+    Object.keys(L).forEach(function(k){ if(!val(k)) M.push(L[k]) });
+    var h=$('manque'); h.textContent=''; if(!M.length) return;
+    var d=el('div','manque','Il manque encore :'), u=el('ul'); M.forEach(function(m){ var li=el('li'), b=el('button','lien',m[0]); b.type='button'; b.dataset.aller=m[1]; li.appendChild(b); u.appendChild(li) }); d.appendChild(u); h.appendChild(d);
+  }
+  function copier(t,ok,ko){ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok,ko); else ko() }
+  if(!SOLO) $('copier').addEventListener('click',function(){ copier(texteCopie(),function(){ $('copie-etat').textContent='Texte copié.' },function(){
+    var s=getSelection(), r=document.createRange(); r.selectNodeContents($('copie')); s.removeAllRanges(); s.addRange(r); $('copie-etat').textContent='Texte sélectionné : copiez-le.' }) });
+  if(!SOLO) $('imprimer').addEventListener('click',function(){ window.print() });
+  if(!SOLO) $('exporter').addEventListener('click',function(){ $('travaux').open=true; ouvrirExport(D) });
+
+  /* ── Enregistrement dans ce navigateur ── */
+  var KEY=SOLO?'plan-travaux':'dissertation-travaux', KEEP=SOLO?'plan-garder':'dissertation-garder', MAX=12, keep=$('keep'), pleine=false;
+  function lire(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a:[] }catch(e){ return [] } }
+  function ecrire(a){ try{ localStorage.setItem(KEY,JSON.stringify(a.slice(0,MAX))); pleine=false; return true }catch(e){ if(!pleine){ pleine=true; say('Votre travail n’a pas pu être enregistré dans ce navigateur : exportez-le ou copiez-le avant de fermer la page.',true) } return false } }
+  function contenu(d){ return Object.keys(d.f).some(function(k){ return !!d.f[k] }) }
+  function sauver(liste){ if(!D || !keep.checked || !contenu(D)) return; D.date=Date.now(); var a=lire().filter(function(x){ return x.id!==D.id }); a.unshift(D); ecrire(a); if(liste) journal() }
+  try{ keep.checked=localStorage.getItem(KEEP)!=='non' }catch(e){}
+  keep.addEventListener('change',function(){ try{ localStorage.setItem(KEEP,keep.checked?'oui':'non'); if(!keep.checked) localStorage.removeItem(KEY) }catch(e){} sauver(); journal() });
+  function journal(){
+    var a=lire(), l=$('journal-list'); l.textContent=''; $('journal-empty').hidden=a.length>0; $('journal-clear').hidden=!a.length;
+    a.forEach(function(e){ var li=el('li'), m=el('div','j-main'), ac=el('div','j-act'); m.appendChild(el('span','j-q',e.question));
+      m.appendChild(el('span','j-meta',(SOLO?'Modifié le ':'Étape '+(e.etape||1)+' sur 7, modifiée le ')+new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+(D&&D.id===e.id?(SOLO?' (ouvert)':' (ouverte)'):'')));
+      if(!(D&&D.id===e.id)) ac.appendChild(bouton('btn','Reprendre',function(){ sauver(); ouvrir(e) }));
+      ac.appendChild(bouton('btn','Exporter',function(){ ouvrirExport(D&&D.id===e.id?D:e) }));
+      ac.appendChild(bouton('btn lien','Supprimer',function(ev){ var b=ev.currentTarget; if(b.dataset.sur!=='1'){ b.dataset.sur='1'; b.textContent='Confirmer la suppression'; return }
+        ecrire(lire().filter(function(x){ return x.id!==e.id })); if(D&&D.id===e.id) fermer(); journal() }));
+      li.appendChild(m); li.appendChild(ac); l.appendChild(li) });
+  }
+  $('journal-clear').addEventListener('click',function(){ var b=this; if(b.dataset.sur!=='1'){ b.dataset.sur='1'; b.textContent='Confirmer : tout effacer'; return } b.dataset.sur=''; b.textContent='Tout effacer'; ecrire([]); fermer(); journal() });
+  $('travaux').addEventListener('toggle',function(){ if(this.open) journal() });
+
+  function ouvrir(d){ D=d; D.f=D.f||{}; D.t=D.t||{}; q.hidden=true; document.querySelector('label[for="question"]').hidden=true; $('sujet-fixe').textContent=D.question; $('sujet-fixe').hidden=false; $('sujet-note').hidden=true; $('nouvelle').hidden=false; say('');
+    [].forEach.call(document.querySelectorAll('.sous'),function(x){ x.open=false }); $('atelier').hidden=false; remplir(); aller(D.etape>=1&&D.etape<=7?D.etape:1,true); journal(); window.scrollTo&&window.scrollTo(0,0) }
+  function fermer(){ clearTimeout(tr); D=null; $('atelier').hidden=true; q.hidden=false; q.value=''; document.querySelector('label[for="question"]').hidden=false; $('sujet-fixe').hidden=true; $('sujet-note').hidden=false; $('nouvelle').hidden=true }
+  q.addEventListener('change',function(){ if(!q.value) return; var d=lire().filter(function(x){ return x.question===q.value })[0]; ouvrir(d||neuf(q.value)); if(d) say('Vous aviez déjà commencé ce sujet : votre travail est rouvert.') });
+  $('nouvelle').addEventListener('click',function(){ if(!keep.checked && contenu(D) && this.dataset.sur!=='1'){ this.dataset.sur='1'; say('L’enregistrement est désactivé : ce travail sera perdu. Cliquez de nouveau pour confirmer.',true); return } this.dataset.sur=''; sauver(); fermer(); say(''); journal(); q.focus() });
+
+  /* ── Codes d'export et d'import ── */
+  var trf=$('transfert'), cc=$('code-court'), zone=$('code-zone'), cOk=$('code-ok'), cE=$('code-etat'), mode='', aExp=null, code='';
+  function serveur(c){ return fetch(CODE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({outil:CODE_OUTIL},c))}).then(function(r){ return r.json().catch(function(){ return {} }).then(function(j){ if(!r.ok){ var e=new Error('serveur'); e.detail=j.detail; throw e } return j }) }) }
+  /* Le code emporte les textes et le dernier retour de chaque exercice. */
+  function paquet(d){ var t={}; Object.keys(d.t).forEach(function(k){ var x=d.t[k], l=x.v[x.v.length-1]; if(l){ l=Object.assign({},l); if(l.version===l.texte) delete l.version; t[k]={ctx:x.ctx,n:x.n,v:[l]} } }); return JSON.stringify({q:d.question,e:d.etape,f:d.f,t:t}) }
+  function b64(b){ var s=''; for(var i=0;i<b.length;i+=8192) s+=String.fromCharCode.apply(null,b.subarray(i,i+8192)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'') }
+  function unb64(t){ t=t.replace(/-/g,'+').replace(/_/g,'/'); while(t.length%4) t+='='; var s=atob(t), b=new Uint8Array(s.length); for(var i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b }
+  function flux(b,T){ return new Response(new Blob([b]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer().then(function(x){ return new Uint8Array(x) }) }
+  function long(d){ var b=new TextEncoder().encode(paquet(d)); if(window.CompressionStream) return flux(b,CompressionStream).then(function(z){ return CODE_PRE+'1.'+b64(z) }).catch(function(){ return CODE_PRE+'0.'+b64(b) }); return Promise.resolve(CODE_PRE+'0.'+b64(b)) }
+  function txt(x,n){ return typeof x==='string' ? x.slice(0,n) : '' }
+  function valider(o){
+    if(!o || !optionDe(o.q) || !o.f || typeof o.f!=='object') throw new Error('forme');
+    var d=neuf(o.q); d.etape=SOLO?3:o.e>=1&&o.e<=7?Math.floor(o.e):1;
+    var connus={}; [].forEach.call(document.querySelectorAll('[data-f],[data-r]'),function(c){ connus[c.dataset.f||c.dataset.r]=c });
+    Object.keys(connus).forEach(function(k){ var v=txt(o.f[k],4000); if(connus[k].dataset.r && v!=='SOUTENIR' && v!=='REFUTER') v=''; if(connus[k].tagName==='SELECT' && !PAGES_OK(v)) v=''; if(v) d.f[k]=v });
+    Object.keys(outils).forEach(function(k){ var t=o.t && o.t[k], l=t && Array.isArray(t.v) && t.v[t.v.length-1]; if(!l || !PREC[l.precision] || typeof l.retour!=='string' || typeof l.texte!=='string') return;
+      d.t[k]={ctx:txt(t.ctx,800), n:t.n>0?Math.min(Math.floor(t.n),50):1, v:[{texte:txt(l.texte,10000), version:txt(l.version,10000)||txt(l.texte,10000), retour:txt(l.retour,6000), brut:txt(l.brut,6000)||txt(l.retour,6000), page:PAGES_OK(l.page)?l.page:null, precision:l.precision, sig:txt(l.sig,200)||null, sigr:txt(l.sigr,200)||null,
+        langue:(Array.isArray(l.langue)?l.langue:[]).slice(0,30).filter(function(c){ return c && typeof c.fautif==='string' && typeof c.correct==='string' }).map(function(c){ return {fautif:txt(c.fautif,200),correct:txt(c.correct,200),regle:txt(c.regle,200)} })}]} });
+    return d;
+  }
+  function decoder(c){ c=String(c||'').replace(/\s+/g,''); var ct=c.toUpperCase().replace(/[^0-9A-Z]/g,'');
+    if(c.indexOf('.')<0 && ct.length===8) return serveur({action:'lire',code:ct}).then(function(j){ return valider(JSON.parse(j.contenu)) });
+    var b; try{ b=unb64(c.slice(5)) }catch(e){ return Promise.reject(new Error('code')) }
+    var p=c.slice(0,5), r = p===CODE_PRE+'1.' ? (window.DecompressionStream?flux(b,DecompressionStream):Promise.reject(new Error('navigateur'))) : p===CODE_PRE+'0.' ? Promise.resolve(b) : Promise.reject(new Error('code'));
+    return r.then(function(x){ return valider(JSON.parse(new TextDecoder().decode(x))) }) }
+  function ouvrirExport(d){ mode='export'; aExp=d; code=''; trf.hidden=false; cc.hidden=true; zone.hidden=true; zone.readOnly=true; zone.value=''; cE.textContent=''; cOk.disabled=false; cOk.textContent='Créer le code';
+    $('code-titre').textContent='Exporter « '+d.question+' »'; $('code-aide').textContent='Le code emporte vos textes et le dernier retour de chaque exercice. Il reste valable 48 heures, même après un import, puis le relais l’efface. Ne donnez ce code qu’à votre professeur.'; trf.scrollIntoView({behavior:calme,block:'center'}) }
+  $('journal-import').addEventListener('click',function(){ mode='import'; trf.hidden=false; cc.hidden=true; zone.hidden=false; zone.readOnly=false; zone.value=''; cE.textContent=''; cOk.disabled=false; cOk.textContent='Importer';
+    $('code-titre').textContent=SOLO?'Saisissez le code d’un plan':'Saisissez le code d’une dissertation'; $('code-aide').textContent='Un code court ressemble à « K7P2-4QX9 ». '+(SOLO?'Le plan importé s’ajoute à « Mes plans ».':'La dissertation importée s’ajoute à « Mes dissertations ».'); zone.focus() });
+  function fermerCode(){ trf.hidden=true; mode=''; aExp=null; code=''; zone.value='' }
+  $('code-fermer').addEventListener('click',fermerCode);
+  cOk.addEventListener('click',function(){
+    if(mode==='export'){
+      if(code){ copier(code,function(){ cE.textContent='Code copié.' },function(){ cE.textContent='Copie impossible ici : notez le code.' }); return }
+      cOk.disabled=true; cE.textContent='Création du code…'; var d=aExp;
+      serveur({action:'creer',contenu:paquet(d)}).then(function(j){ if(mode!=='export'||aExp!==d) return; code=j.code; cc.textContent=code; cc.hidden=false; cOk.disabled=false; cOk.textContent='Copier le code'; cE.textContent='Valable 48 heures : il peut servir sur plusieurs appareils.' })
+        .catch(function(){ return long(d).then(function(c){ if(mode!=='export'||aExp!==d) return; code=c; zone.hidden=false; zone.value=c; cOk.disabled=false; cOk.textContent='Copier le code'; cE.textContent='Le code court est indisponible : voici un code long, à copier-coller en entier.' }) });
+    } else if(mode==='import'){
+      if(!zone.value.trim()){ cE.textContent='Saisissez d’abord un code.'; return }
+      cOk.disabled=true; cE.textContent='Lecture du code…';
+      decoder(zone.value).then(function(d){ sauver(); fermerCode(); ouvrir(d); sauver(true); say(SOLO?'Plan importé.':'Dissertation importée.') })
+        .catch(function(e){ cOk.disabled=false; cE.textContent = e && e.detail ? e.detail : e && e.message==='serveur' ? 'Le service des codes ne répond pas : réessayez dans un moment.' : e && e.message==='navigateur' ? 'Ce navigateur est trop ancien pour lire ce code.' : 'Ce code est incomplet ou n’est pas un code de cet outil. Vérifiez-le.' });
+    }
+  });
+  journal();
+})();
+</script>
+</body>
+</html>
