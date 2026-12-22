@@ -12,6 +12,8 @@ Toutes sont distribuées sous licence SIL Open Font License 1.1, sauf mention co
 @fontsource/noto-serif-sc — OFL-1.1
 @fontsource/patrick-hand — OFL-1.1
 @fontsource-variable/source-serif-4 — OFL-1.1
+@fontsource-variable/inter — OFL-1.1 (dans /fonts) — Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+@fontsource-variable/space-grotesk — OFL-1.1 (dans /fonts) — Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
 
 Texte de la licence (identique pour toutes) :
 
