@@ -306,7 +306,7 @@ footer p{margin:0 0 .5rem}
 
         <div class="actions">
           <button type="submit" class="btn" id="send" aria-describedby="duree">Recevoir un retour</button>
-          <span class="duree" id="duree">Durée moyenne : environ 10 secondes</span>
+          <span class="duree" id="duree">Environ 10 secondes, jusqu’à une minute quand toute la classe écrit</span>
           <button type="button" class="lien" id="reset" hidden>Changer de thèse</button>
         </div>
         <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -548,12 +548,31 @@ footer p{margin:0 0 .5rem}
   }
   function say(msg,err){ status.textContent=msg; status.classList.toggle('err',!!err) }
 
+  /* Beaucoup d'élèves en même temps : on attend jusqu'à 90 secondes ; si le service est saturé pour une minute, la page renvoie le texte toute seule, trois fois au plus. */
+  function demander(url,corps,dire){
+    var essai=0;
+    function aller(){
+      var ctrl=('AbortController' in window)?new AbortController():null, t=setTimeout(function(){ if(ctrl) ctrl.abort() },90000);
+      return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:corps,signal:ctrl?ctrl.signal:undefined}).then(function(r){
+        if(r.status!==429 || essai>=3) { clearTimeout(t); return r }
+        return r.clone().json().catch(function(){ return {} }).then(function(e){
+          clearTimeout(t);
+          if(/demain/i.test((e && e.detail)||'')) return r;
+          essai++; dire('Beaucoup d’élèves écrivent en ce moment : votre texte est en attente et repartira tout seul. Gardez cette page ouverte.');
+          return new Promise(function(f){ setTimeout(f,12000+Math.random()*16000) }).then(aller);
+        });
+      },function(x){ clearTimeout(t); throw x });
+    }
+    return aller();
+  }
+
   var waitTimers=[], waitBar=$('attente');
   function startWait(){
     stopWait();
     var etapes=['Lecture de votre exemple…','Examen de l’exemple et de son lien avec la thèse…','Rédaction du retour…','Vérification du retour avant affichage…'];
     say(etapes[0]);
     [2500,6000,11000].forEach(function(t,i){ waitTimers.push(setTimeout(function(){ say(etapes[i+1]) },t)) });
+    waitTimers.push(setTimeout(function(){ say('Votre retour arrive. Beaucoup d’élèves écrivent en ce moment : gardez cette page ouverte.') },20000));
     waitBar.hidden=false; var sp=waitBar.firstElementChild, c=sp.cloneNode(); waitBar.replaceChild(c,sp);
   }
   function stopWait(){ waitTimers.forEach(clearTimeout); waitTimers=[]; if(waitBar) waitBar.hidden=true }
@@ -791,9 +810,8 @@ footer p{margin:0 0 .5rem}
 
     if(!WORKER_URL){ setTimeout(function(){ done(demoAnswer()) },500); return }
 
-    var ctrl = ('AbortController' in window) ? new AbortController() : null;
-    var timer = setTimeout(function(){ if(ctrl) ctrl.abort() }, 40000);
-    fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctrl?ctrl.signal:undefined})
+    var timer = null;
+    demander(WORKER_URL,JSON.stringify(payload),function(m){ stopWait(); if(waitBar) waitBar.hidden=false; say(m) })
       .then(function(r){
         clearTimeout(timer);
         if(r.status===429) return r.json().catch(function(){ return {} }).then(function(e){ throw new Error((e && e.detail) ? e.detail : 'Le service est très demandé en ce moment : réessayez dans une minute.'); });

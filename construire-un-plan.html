@@ -647,6 +647,24 @@ textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
   /* Les retours d'un exercice, seulement s'ils portent encore sur la même thèse, le même texte d'auteur, etc. */
   function suivi(o){ var t=D && D.t[o.cle]; return t && t.ctx===o.ctx() ? t : null }
 
+  /* Beaucoup d'élèves en même temps : on attend jusqu'à 90 secondes ; si le service est saturé pour une minute, la page renvoie le texte toute seule, trois fois au plus. */
+  function demander(url,corps,dire){
+    var essai=0;
+    function aller(){
+      var ctrl=('AbortController' in window)?new AbortController():null, t=setTimeout(function(){ if(ctrl) ctrl.abort() },90000);
+      return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:corps,signal:ctrl?ctrl.signal:undefined}).then(function(r){
+        if(r.status!==429 || essai>=3) { clearTimeout(t); return r }
+        return r.clone().json().catch(function(){ return {} }).then(function(e){
+          clearTimeout(t);
+          if(/demain/i.test((e && e.detail)||'')) return r;
+          essai++; dire('Beaucoup d’élèves écrivent en ce moment : votre texte est en attente et repartira tout seul. Gardez cette page ouverte.');
+          return new Promise(function(f){ setTimeout(f,12000+Math.random()*16000) }).then(aller);
+        });
+      },function(x){ clearTimeout(t); throw x });
+    }
+    return aller();
+  }
+
   function envoyer(o){
     if(!D || busy) return;
     var m=o.manque ? o.manque() : ''; if(m){ dire(o,m,true); return }
@@ -661,10 +679,9 @@ textarea.redaction{min-height:10rem;font:400 1.08rem/1.7 var(--serif)}
       corps.retours_anterieurs=v.slice(-4,-1).map(function(x){ return x.retour }); corps.signatures_anterieures=v.slice(-4,-1).map(function(x){ return x.sigr||'' });
     }
     busy=true; o.envoi.disabled=true; dire(o,'Lecture de votre texte…'); o.attente.textContent=''; o.attente.appendChild(el('span')); o.attente.hidden=false;
-    var t1=setTimeout(function(){ dire(o,'Rédaction du retour…') },4000);
-    var ctrl=('AbortController' in window)?new AbortController():null, t2=setTimeout(function(){ if(ctrl) ctrl.abort() },o.lourd?100000:60000);
+    var t1=setTimeout(function(){ dire(o,'Rédaction du retour…') },4000), t2=setTimeout(function(){ dire(o,'Votre retour arrive. Beaucoup d’élèves écrivent en ce moment : gardez cette page ouverte.') },20000);
     var fin=function(){ clearTimeout(t1); clearTimeout(t2); busy=false; o.envoi.disabled=false; o.attente.hidden=true };
-    fetch(o.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps),signal:ctrl?ctrl.signal:undefined}).then(function(r){
+    demander(o.url,JSON.stringify(corps),function(m){ clearTimeout(t1); clearTimeout(t2); dire(o,m) }).then(function(r){
       return r.json().catch(function(){ return {} }).then(function(j){
         if(!r.ok || typeof j.retour!=='string'){ var e=new Error('relais'); e.detail = /ALBERT_API_KEY/.test(j.detail||'') ? 'Ce retour n’est pas encore disponible.' : j.detail || (r.status===429 ? 'Le service est très demandé : réessayez dans une minute.' : 'Le service ne répond pas pour le moment.'); throw e }
         return j });
